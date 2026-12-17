@@ -77,6 +77,19 @@ sama agar klien bisa menanganinya secara otomatis.
 | AC-06.2 | Body JSON yang rusak menghasilkan `400 INVALID_JSON` dan tidak mengubah data. | QA-11 |
 | AC-06.3 | ID permintaan yang tidak ada dan rute API yang tidak dikenal menghasilkan `404 NOT_FOUND`. | QA-12 |
 
+## US-07 Membatasi tebakan kode
+
+Sebagai pemilik dokumen, saya ingin jumlah tebakan kode dibatasi agar kode enam
+digit tidak bisa ditebak dengan mencoba satu per satu.
+
+| AC | Kriteria | Skenario |
+| --- | --- | --- |
+| AC-07.1 | Setelah tiga kode salah berturut-turut pada satu permintaan, permintaan itu terkunci selama 60 detik. Kode salah ketiga masih menghasilkan `422`. | QA-15 |
+| AC-07.2 | Selama terkunci, setiap kiriman kode, termasuk kode yang benar, menghasilkan `429 TOO_MANY_ATTEMPTS` dengan header `Retry-After`. Status tetap `pending`, dan kiriman itu tidak memperpanjang kunci. | QA-15 |
+| AC-07.3 | Setelah kunci berakhir, kode yang benar menyetujui permintaan. | QA-15 |
+| AC-07.4 | Kode berformat salah (`400`) tidak dihitung. Kunci hanya berlaku untuk permintaan yang bersangkutan, dan permintaan yang sudah disetujui tetap menghasilkan `409`. | QA-15 |
+| AC-07.5 | UI menampilkan pesan kunci beserta sisa waktu dan `Last attempt: Failed`, tanpa mengubah status dokumen. | QA-15 |
+
 ## Di luar cakupan
 
 Autentikasi dan otorisasi, verifikasi identitas, tanda tangan elektronik,

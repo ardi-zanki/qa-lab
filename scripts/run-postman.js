@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const port = process.env.POSTMAN_PORT ?? '4175';
+const port = process.env.POSTMAN_PORT ?? '4176';
 const baseUrl = `http://127.0.0.1:${port}`;
 const root = fileURLToPath(new URL('..', import.meta.url));
 

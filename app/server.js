@@ -7,6 +7,8 @@ const host = '127.0.0.1';
 const port = Number(process.env.PORT ?? 4173);
 const databasePath = process.env.APPROVAL_DB ?? 'var/approval.sqlite';
 const legacyMode = process.env.APPROVAL_LEGACY_BUG === '1';
+const maxFailedAttempts = 3;
+const lockMilliseconds = Number(process.env.APPROVAL_LOCK_MS ?? 60_000);
 
 if (databasePath !== ':memory:') {
   mkdirSync(dirname(databasePath), { recursive: true });
@@ -19,9 +21,22 @@ db.exec(`
     title TEXT NOT NULL,
     fixture TEXT NOT NULL CHECK (fixture IN ('standard', 'leading-zero')),
     status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved')),
-    approved_at TEXT
+    approved_at TEXT,
+    failed_attempts INTEGER NOT NULL DEFAULT 0,
+    locked_until INTEGER
   );
 `);
+
+// Databases created before the attempt limit existed do not have these columns.
+const existingColumns = new Set(
+  db.prepare('PRAGMA table_info(approval_requests)').all().map(column => column.name),
+);
+if (!existingColumns.has('failed_attempts')) {
+  db.exec('ALTER TABLE approval_requests ADD COLUMN failed_attempts INTEGER NOT NULL DEFAULT 0');
+}
+if (!existingColumns.has('locked_until')) {
+  db.exec('ALTER TABLE approval_requests ADD COLUMN locked_until INTEGER');
+}
 
 const insertRequest = db.prepare(
   'INSERT INTO approval_requests (title, fixture) VALUES (?, ?) RETURNING id',
@@ -32,8 +47,15 @@ const findRequest = db.prepare(`
 `);
 const approveRequest = db.prepare(`
   UPDATE approval_requests
-  SET status = 'approved', approved_at = ?
+  SET status = 'approved', approved_at = ?, failed_attempts = 0, locked_until = NULL
   WHERE id = ? AND status = 'pending'
+`);
+const findAttempts = db.prepare(`
+  SELECT failed_attempts AS failedAttempts, locked_until AS lockedUntil
+  FROM approval_requests WHERE id = ?
+`);
+const saveAttempts = db.prepare(`
+  UPDATE approval_requests SET failed_attempts = ?, locked_until = ? WHERE id = ?
 `);
 const codes = new Map([
   ['standard', '123456'],
@@ -57,8 +79,9 @@ function sendJson(response, status, data) {
   response.end(JSON.stringify(data));
 }
 
-function sendError(response, status, code, message) {
-  sendJson(response, status, { error: { code, message } });
+function sendError(response, status, code, message, headers = {}) {
+  response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...headers });
+  response.end(JSON.stringify({ error: { code, message } }));
 }
 
 async function readJson(request) {
@@ -111,9 +134,24 @@ async function handle(request, response) {
         return sendError(response, 409, 'ALREADY_APPROVED', 'This request was already approved.');
       }
 
+      const now = Date.now();
+      const attempts = findAttempts.get(id);
+      if (attempts.lockedUntil !== null && attempts.lockedUntil > now) {
+        const seconds = Math.ceil((attempts.lockedUntil - now) / 1000);
+        return sendError(
+          response, 429, 'TOO_MANY_ATTEMPTS',
+          `Too many incorrect codes. Try again in ${seconds} ${seconds === 1 ? 'second' : 'seconds'}.`,
+          { 'Retry-After': String(seconds) },
+        );
+      }
+
       // The optional legacy path demonstrates a numeric conversion that discards leading zeros.
       const submittedCode = legacyMode ? String(Number(code)) : code;
       if (submittedCode !== codes.get(record.fixture)) {
+        // The count restarts from zero each time a lock starts, so an expired lock needs no reset.
+        const failedAttempts = attempts.failedAttempts + 1;
+        if (failedAttempts >= maxFailedAttempts) saveAttempts.run(0, now + lockMilliseconds, id);
+        else saveAttempts.run(failedAttempts, null, id);
         return sendError(response, 422, 'INCORRECT_CODE', 'The approval code is incorrect.');
       }
 

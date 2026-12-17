@@ -21,6 +21,7 @@ kasus retry dan replay yang memang memakai record yang sama.
 | QA-12 | Kontrak API | Ambil ID permintaan yang tidak ada dan akses rute API yang tidak dikenal. | Kedua permintaan menghasilkan `404 NOT_FOUND`. |
 | QA-13 | Batas nilai | Buat permintaan dengan judul 1 karakter dan 80 karakter. Coba judul kosong, hanya spasi, dan 81 karakter, lewat API dan UI. | Judul 1 dan 80 karakter menghasilkan `201`. Judul kosong, hanya spasi, atau 81 karakter menghasilkan `400 INVALID_REQUEST` di API, dan UI menahan pengiriman tanpa request API. |
 | QA-14 | Konkurensi | Kirim dua persetujuan valid bersamaan ke permintaan yang sama, lewat API dan dua tab browser. | Tepat satu respons `200` dan satu `409 ALREADY_APPROVED`. Kedua tab menampilkan waktu persetujuan yang sama. |
+| QA-15 | Batas percobaan | Kirim tiga kode salah (`999999`), lalu kode yang benar, pada permintaan yang sama. Tunggu masa kunci berakhir lalu kirim kode benar lagi. Ulangi dengan kode berformat salah, permintaan lain, dan permintaan yang sudah disetujui. | Kode salah pertama sampai ketiga `422`. Kiriman berikutnya, termasuk kode benar, `429 TOO_MANY_ATTEMPTS` dengan `Retry-After` dan status tetap `pending`. UI menampilkan pesan kunci dan `Last attempt: Failed`. Setelah kunci berakhir kode benar menghasilkan `200`. Kode berformat salah tidak dihitung, permintaan lain tidak terkunci, dan permintaan yang sudah disetujui tetap `409`. |
 
 QA-01 dan QA-03 membuktikan alur utama dan pemulihan di browser. QA-02 dan
 QA-04 membedakan kode yang salah dari format yang salah. QA-05 membuktikan
@@ -31,7 +32,10 @@ QA-10 memeriksa kapan peringatan muncul, nilai yang dipertahankan, dan pemisahan
 status dokumen dari hasil percobaan persetujuan. QA-11 dan QA-12 memeriksa
 respons untuk input JSON, fixture, ID, dan rute API yang tidak valid.
 QA-13 menguji batas panjang judul di kedua sisi batas. QA-14 memastikan hanya satu
-persetujuan yang menang ketika dua permintaan datang bersamaan.
+persetujuan yang menang ketika dua permintaan datang bersamaan. QA-15 memastikan
+kode enam digit tidak bisa ditebak tanpa batas, dan bahwa kunci tidak bocor ke
+permintaan lain maupun menghitung kesalahan format. Tes memakai masa kunci
+1,5 detik (`APPROVAL_LOCK_MS`) supaya tidak menunggu 60 detik.
 
 Setiap ID di atas dipakai sebagai awalan nama tes Playwright, misalnya
 `[QA-05]`. Pemetaan lengkap ke tes otomatis dan koleksi Postman ada di

@@ -152,7 +152,7 @@ bindForm(approveForm, approvalError, approvalError, (value) => {
     approvalAttempt.hidden = false;
   },
   onError: (error) => {
-    if (error.code !== 'INCORRECT_CODE') return;
+    if (error.code !== 'INCORRECT_CODE' && error.code !== 'TOO_MANY_ATTEMPTS') return;
     approvalAttempt.textContent = 'Last attempt: Failed';
     approvalAttempt.hidden = false;
   },

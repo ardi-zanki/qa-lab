@@ -35,7 +35,7 @@ Tingkat keparahan: **Tinggi** (risiko pada tujuan utama aplikasi), **Sedang**
 
 | ID | Keparahan | Temuan | Langkah dan bukti | Status |
 | --- | --- | --- | --- | --- |
-| EXP-01 | Tinggi | Tidak ada batas percobaan kode. Kode enam digit hanya punya satu juta kemungkinan, jadi bisa ditebak dengan brute force. | Kirim 500 kode salah berurutan ke permintaan yang sama: semuanya `422`. Lalu kirim kode benar: `200`, permintaan disetujui. | Terbuka |
+| EXP-01 | Tinggi | Tidak ada batas percobaan kode. Kode enam digit hanya punya satu juta kemungkinan, jadi bisa ditebak dengan brute force. | Kirim 500 kode salah berurutan ke permintaan yang sama: semuanya `422`. Lalu kirim kode benar: `200`, permintaan disetujui. | Diperbaiki: QA-15 |
 | EXP-02 | Sedang | `Content-Type` tidak diperiksa. | `POST /api/requests` dengan `text/plain` dan tanpa header sama sekali: keduanya `201`. Body bentuk form (`title=D&fixture=standard`) menghasilkan `400 INVALID_JSON`, bukan `415`. | Terbuka |
 | EXP-03 | Sedang | Tidak ada batas ukuran body. Server membaca seluruh body ke memori sebelum memvalidasi. | Body 50 MB berisi judul panjang: respons `400` baru muncul setelah body dibaca dan di-parse. Setelah itu memori proses server (RSS) mencapai sekitar 270 MB. | Terbuka |
 | EXP-04 | Rendah | Metode HTTP yang salah menghasilkan `404 NOT_FOUND` dengan pesan "Request not found.", bukan `405` dengan header `Allow`. | `DELETE /api/requests/1`, `PUT /api/requests/1`, `GET /api/requests/1/approve`, `POST /` dan `HEAD /` semuanya `404`. | Terbuka |

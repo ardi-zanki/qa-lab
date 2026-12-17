@@ -28,6 +28,7 @@ pemeriksaan itu sebelum tes.
 | QA-12 | ID dan rute tidak dikenal | returns not found for unknown requests and routes | | |
 | QA-13 | Batas panjang judul | accepts titles at the minimum and maximum lengths; rejects empty, whitespace-only, and overlong titles | blocks an empty title in the form; creates a request with a one-character title | |
 | QA-14 | Dua persetujuan bersamaan | allows only one of two simultaneous approvals | synchronizes two tabs after simultaneous approval attempts | |
+| QA-15 | Batas percobaan dan kunci 429 | locks a request after three wrong codes and unlocks it after the lock period; counts only wrong codes of valid format, and only for the same request; an already approved request reports 409, not 429 | shows a lock message after three wrong codes and recovers when the lock ends | |
 
 Sel kosong berarti skenario itu tidak diperiksa di lapisan tersebut. Contohnya QA-03
 sengaja hanya diuji di UI, karena yang diperiksa adalah pesan kesalahan yang hilang.

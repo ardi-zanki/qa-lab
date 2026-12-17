@@ -28,6 +28,15 @@ Respons permintaan berisi `id` (integer), `title`, `fixture`, `status`
 | 404 | `NOT_FOUND` | Permintaan atau rute tidak ditemukan |
 | 409 | `ALREADY_APPROVED` | Kode dengan format valid dikirim untuk permintaan yang sudah disetujui |
 | 422 | `INCORRECT_CODE` | Kode berformat valid tidak cocok dengan permintaan yang masih pending |
+| 429 | `TOO_MANY_ATTEMPTS` | Permintaan terkunci setelah tiga kode salah berturut-turut. Respons membawa header `Retry-After` (detik). |
+
+Batas percobaan: setiap kode berformat valid yang salah (`422`) dihitung untuk
+permintaan itu. Pada kode salah ketiga, permintaan terkunci selama 60 detik
+(`APPROVAL_LOCK_MS`, dalam milidetik, mengubah durasi ini). Selama terkunci,
+semua kiriman kode, termasuk kode yang benar, menghasilkan `429` dan tidak
+menambah hitungan maupun memperpanjang kunci. Setelah kunci berakhir, hitungan
+dimulai dari nol. Kode berformat salah (`400`) tidak dihitung. Kunci berlaku per
+permintaan, dan permintaan yang sudah disetujui tetap menghasilkan `409`.
 
 Persetujuan yang ditolak tidak mengubah status maupun waktu. Pengiriman ulang
 tidak mengubah waktu persetujuan asli. Proses persetujuan memperbarui kedua field

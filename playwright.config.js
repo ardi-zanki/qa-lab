@@ -16,6 +16,6 @@ export default defineConfig({
   webServer: {
     command: 'npm start',
     url: baseURL,
-    env: { PORT: '4174', APPROVAL_DB: ':memory:', APPROVAL_LEGACY_BUG: '0' },
+    env: { PORT: '4174', APPROVAL_DB: ':memory:', APPROVAL_LEGACY_BUG: '0', APPROVAL_LOCK_MS: '1500' },
   },
 });

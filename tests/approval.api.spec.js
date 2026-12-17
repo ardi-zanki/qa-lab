@@ -144,3 +144,57 @@ test('[QA-14] allows only one of two simultaneous approvals', async ({ request }
   expect(approved).toMatchObject({ status: 'approved', approvedAt: expect.any(String) });
   expect(await (await request.get(url)).json()).toEqual(approved);
 });
+
+async function approve(request, url, code) {
+  return request.post(`${url}/approve`, { data: { code } });
+}
+
+test('[QA-15] locks a request after three wrong codes and unlocks it after the lock period', async ({ request }) => {
+  const url = await createRequest(request);
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    const wrong = await approve(request, url, '999999');
+    expect(wrong.status(), `wrong attempt ${attempt}`).toBe(422);
+  }
+
+  // While locked, even the correct code is refused and the request stays pending.
+  const locked = await approve(request, url, '123456');
+  expect(locked.status()).toBe(429);
+  expect(await locked.json()).toMatchObject({ error: { code: 'TOO_MANY_ATTEMPTS' } });
+  expect(Number(locked.headers()['retry-after'])).toBeGreaterThanOrEqual(1);
+  expect(await (await request.get(url)).json()).toMatchObject({ status: 'pending', approvedAt: null });
+
+  // Attempts made during the lock do not extend it, so the correct code works once it ends.
+  await expect.poll(
+    async () => (await approve(request, url, '123456')).status(),
+    { timeout: 5_000, intervals: [250] },
+  ).toBe(200);
+  expect(await (await request.get(url)).json()).toMatchObject({ status: 'approved' });
+});
+
+test('[QA-15] counts only wrong codes of valid format, and only for the same request', async ({ request }) => {
+  const url = await createRequest(request);
+  for (const code of ['', 'abcdef', '1234567', 42731, '12345']) {
+    expect((await approve(request, url, code)).status()).toBe(400);
+  }
+  expect((await approve(request, url, '999999')).status()).toBe(422);
+  expect((await approve(request, url, '999999')).status()).toBe(422);
+
+  // Five format errors and two wrong codes are still below the limit.
+  expect((await approve(request, url, '123456')).status()).toBe(200);
+
+  const lockedUrl = await createRequest(request);
+  for (let attempt = 0; attempt < 3; attempt += 1) await approve(request, lockedUrl, '999999');
+  expect((await approve(request, lockedUrl, '123456')).status()).toBe(429);
+
+  const otherUrl = await createRequest(request);
+  expect((await approve(request, otherUrl, '123456')).status()).toBe(200);
+});
+
+test('[QA-15] an already approved request reports 409, not 429', async ({ request }) => {
+  const url = await createRequest(request);
+  expect((await approve(request, url, '123456')).status()).toBe(200);
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const replay = await approve(request, url, '999999');
+    expect(replay.status()).toBe(409);
+  }
+});

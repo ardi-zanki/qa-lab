@@ -190,3 +190,26 @@ test('[QA-08][QA-09] validates an overlong title and wraps an 80-character title
   }));
   expect(scrollWidth).toBe(clientWidth);
 });
+
+test('[QA-15] shows a lock message after three wrong codes and recovers when the lock ends', async ({ page }) => {
+  await createRequest(page);
+  const approvalAlert = page.getByRole('region', { name: 'Purchase request' }).getByRole('alert');
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    const rejected = await submitCode(page, '999999');
+    expect(rejected.status()).toBe(422);
+    await expect(approvalAlert).toHaveText('The approval code is incorrect.');
+  }
+
+  const locked = await submitCode(page, '123456');
+  expect(locked.status()).toBe(429);
+  await expect(approvalAlert).toHaveText(/^Too many incorrect codes\. Try again in \d+ seconds?\.$/);
+  await expect(page.locator('#approval-attempt')).toHaveText('Last attempt: Failed');
+  await expect(page.getByRole('status')).toHaveText('Status: Pending');
+  await expect(page.getByLabel('Approval code')).toHaveValue('123456');
+
+  await expect.poll(async () => (await submitCode(page, '123456')).status(), {
+    timeout: 5_000,
+    intervals: [250],
+  }).toBe(200);
+  await expect(page.getByRole('status')).toHaveText('Status: Approved');
+});
