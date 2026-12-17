@@ -25,7 +25,7 @@ Playwright Test, Postman, GitHub Actions.
 | Risk-based test design | [Test plan](docs/TEST-PLAN.md) with 18 scenarios (normal, negative, recovery, edge, replay, multi-tab, layout, boundaries, concurrency, attempt limit, HTTP contract) and a [traceability matrix](docs/TRACEABILITY.md) linking each `QA-xx` ID to its automated tests |
 | API testing | [API contract](docs/API.md), Playwright API tests, and a [Postman collection](postman/Document-Approval-QA.postman_collection.json) with assertions on status, error codes, and persisted state |
 | UI automation | Playwright browser tests for the approval flow, form validation, two-tab conflicts, and a 390 px layout |
-| Test reporting | [Test summary report](docs/TEST-SUMMARY.md): results per suite, coverage per user story, defects, residual risks, and known limits |
+| Test reporting | [Test summary report](docs/TEST-SUMMARY.md) ([Bahasa Indonesia](docs/TEST-SUMMARY.id.md)): results per suite, coverage per user story, defects, residual risks, and known limits |
 | Exploratory testing | [Session note EXPLORATORY-001](docs/EXPLORATORY-001.md): charter, timing, and nine findings with severity, including a missing attempt limit on the approval code that is now fixed and covered by QA-15, plus three API-contract findings fixed under QA-16 to QA-18 |
 | Defect investigation | [BUG-001](docs/BUG-001.md): a leading-zero code is rejected. The write-up uses a Playwright trace to separate a UI problem from a server problem |
 | CI | GitHub Actions runs the Playwright suite and the Postman collection (via Newman) on every push |
@@ -79,8 +79,8 @@ and uploads a JUnit report.
 | `docs/` | Requirements (user stories and acceptance criteria), test plan, traceability matrix, exploratory session note, test summary report, API contract, bug report, screenshots |
 | `.github/workflows/qa.yml` | CI pipeline |
 
-The documents in `docs/` are written in Indonesian. The application, test code, and
-test names are in English.
+Most documents in `docs/` are written in Indonesian. The test summary report is also
+available in English. The application, test code, and test names are in English.
 
 ## License
 

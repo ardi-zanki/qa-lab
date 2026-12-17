@@ -1,98 +1,97 @@
-# Laporan ringkasan hasil tes
+# Test summary report
 
-Laporan ini merangkum satu siklus pengujian pada build tertentu. Angkanya berasal dari
-run nyata pada tanggal dan commit di bawah, bukan dari template.
+**English** | [Bahasa Indonesia](TEST-SUMMARY.id.md)
 
-| Item | Nilai |
+This report summarizes one test cycle on a specific build. The numbers come from a real
+run on the date and commit below, not from a template.
+
+| Item | Value |
 | --- | --- |
-| Tanggal | 17 Desember 2026, 08:37 WIB |
+| Date | 17 December 2026, 08:37 WIB |
 | Build | commit `0d4bf8f`, branch `main` |
-| Lingkungan | macOS, Node.js 24.24.0, Chromium dari Playwright 1.66.0, Newman 6.2.3 |
-| Mode aplikasi | Fixed (utama) dan legacy (hanya untuk reproduksi BUG-001) |
-| Database | SQLite di memori, masa kunci 1,5 detik (`APPROVAL_LOCK_MS`) |
+| Environment | macOS, Node.js 24.24.0, Chromium from Playwright 1.66.0, Newman 6.2.3 |
+| App mode | Fixed (main) and legacy (only to reproduce BUG-001) |
+| Database | In-memory SQLite, lock period 1.5 seconds (`APPROVAL_LOCK_MS`) |
 
-## Kesimpulan
+## Conclusion
 
-Lulus untuk tujuan lab ini. Seluruh 18 skenario di [rencana pengujian](TEST-PLAN.md)
-memiliki tes otomatis dan lulus pada mode fixed. Tidak ada defect terbuka dengan
-keparahan Tinggi atau Sedang. Tersisa lima temuan keparahan Rendah (EXP-05 sampai
-EXP-09) yang sengaja tidak diperbaiki, lihat bagian *Defect dan temuan*.
+Pass for the purpose of this lab. All 18 scenarios in the [test plan](TEST-PLAN.md) have
+automated tests and pass in fixed mode. There are no open defects of High or Medium
+severity. Five Low-severity findings remain (EXP-05 to EXP-09) and were left unfixed on
+purpose; see *Defects and findings*.
 
-## Hasil per suite
+## Results per suite
 
-| Suite | Perintah | Total | Lulus | Gagal | Durasi |
+| Suite | Command | Total | Passed | Failed | Duration |
 | --- | --- | --- | --- | --- | --- |
-| Playwright API | `npm test` | 16 | 16 | 0 | bagian dari run di bawah |
-| Playwright UI (Chromium) | `npm test` | 9 | 9 | 0 | bagian dari run di bawah |
-| **Playwright total, mode fixed** | `npm test` | **25** | **25** | **0** | 6,0 detik |
-| Postman (Newman) | `npm run test:postman` | 11 request, 22 assertion | 22 | 0 | 0,15 detik |
-| Playwright, mode legacy | `npm run test:bug` | 25 | 23 | 2 (diharapkan) | 6,1 detik |
-| Konsistensi dokumen | `npm run check:trace` | 18 skenario | 18 | 0 | kurang dari 1 detik |
+| Playwright API | `npm test` | 16 | 16 | 0 | part of the run below |
+| Playwright UI (Chromium) | `npm test` | 9 | 9 | 0 | part of the run below |
+| **Playwright total, fixed mode** | `npm test` | **25** | **25** | **0** | 6.0 s |
+| Postman (Newman) | `npm run test:postman` | 11 requests, 22 assertions | 22 | 0 | 0.15 s |
+| Playwright, legacy mode | `npm run test:bug` | 25 | 23 | 2 (expected) | 6.1 s |
+| Document consistency | `npm run check:trace` | 18 scenarios | 18 | 0 | under 1 s |
 
-- Tidak ada tes yang flaky atau dilewati. Seluruh suite Playwright dijalankan berulang
-  (`--repeat-each 2`, tiga kali) setelah fitur batas percobaan ditambahkan dan tetap
-  stabil.
-- Dua kegagalan di mode legacy adalah dua tes `@leading-zero` (QA-05, API dan UI). Itu hasil
-  yang diharapkan: tes tersebut mereproduksi BUG-001 dan lulus pada mode fixed.
+- No test is flaky or skipped. After the attempt limit was added, the whole Playwright suite
+  was run repeatedly (`--repeat-each 2`, three times) and stayed stable.
+- The two failures in legacy mode are the two `@leading-zero` tests (QA-05, API and UI). This
+  is the expected result: those tests reproduce BUG-001 and pass in fixed mode.
 
-## Cakupan terhadap kebutuhan
+## Coverage against requirements
 
-Rincian per skenario ada di [matriks traceability](TRACEABILITY.md).
+Per-scenario detail is in the [traceability matrix](TRACEABILITY.md).
 
-| User story | Skenario | Hasil |
+| User story | Scenarios | Result |
 | --- | --- | --- |
-| US-01 Membuat permintaan | QA-01, QA-09, QA-11, QA-13 | Lulus |
-| US-02 Menyetujui dengan kode | QA-01, QA-05, QA-07 | Lulus |
-| US-03 Menolak kode salah | QA-02, QA-03, QA-04, QA-10 | Lulus |
-| US-04 Persetujuan hanya sekali | QA-06, QA-07, QA-14 | Lulus |
-| US-05 Tampilan layar sempit | QA-08 | Lulus |
-| US-06 Respons kesalahan API | QA-11, QA-12, QA-16, QA-17, QA-18 | Lulus |
-| US-07 Batas tebakan kode | QA-15 | Lulus |
+| US-01 Create a request | QA-01, QA-09, QA-11, QA-13 | Pass |
+| US-02 Approve with a code | QA-01, QA-05, QA-07 | Pass |
+| US-03 Reject a wrong code | QA-02, QA-03, QA-04, QA-10 | Pass |
+| US-04 Approve only once | QA-06, QA-07, QA-14 | Pass |
+| US-05 Narrow-screen layout | QA-08 | Pass |
+| US-06 API error responses | QA-11, QA-12, QA-16, QA-17, QA-18 | Pass |
+| US-07 Limit code guesses | QA-15 | Pass |
 
-Cakupan per lapisan: 18 dari 18 skenario punya tes Playwright. Lima di antaranya (QA-01, QA-02,
-QA-04, QA-05, QA-06) juga diperiksa di koleksi Postman. Tiga belas dari 18 skenario punya tes API
-langsung, dan sebelas punya tes UI.
+Coverage per layer: 18 of 18 scenarios have a Playwright test. Five of them (QA-01, QA-02,
+QA-04, QA-05, QA-06) are also checked in the Postman collection. Thirteen of the 18 scenarios
+have a direct API test, and eleven have a UI test.
 
-## Defect dan temuan
+## Defects and findings
 
-| ID | Keparahan | Ringkasan | Status |
+| ID | Severity | Summary | Status |
 | --- | --- | --- | --- |
-| BUG-001 | Tinggi | Kode valid berawalan nol ditolak pada mode legacy. Cacat ini sengaja ditanam untuk latihan investigasi. | Diperbaiki. Retest lulus, dan mode legacy masih mereproduksinya |
-| EXP-01 | Tinggi | Tidak ada batas percobaan kode | Diperbaiki (QA-15) |
-| EXP-02 | Sedang | `Content-Type` tidak diperiksa | Diperbaiki (QA-17) |
-| EXP-03 | Sedang | Tidak ada batas ukuran body | Diperbaiki (QA-18) |
-| EXP-04 | Rendah | Metode HTTP salah menghasilkan 404, bukan 405 | Diperbaiki (QA-16) |
-| EXP-05 | Rendah | Panjang judul dihitung dalam unit UTF-16 | Terbuka |
-| EXP-06 | Rendah | Spasi di sekitar kode tidak dipangkas di UI | Terbuka |
-| EXP-07 | Rendah | `/api/requests/001` dan `/api/requests/1` menunjuk ke sumber daya yang sama | Terbuka |
-| EXP-08 | Rendah | Kegagalan jaringan menampilkan teks mentah browser | Terbuka |
-| EXP-09 | Rendah | Parameter `?request=` tidak valid diperlakukan tidak konsisten | Terbuka |
+| BUG-001 | High | A valid code with a leading zero is rejected in legacy mode. The defect is seeded on purpose for an investigation exercise. | Fixed. Retest passes, and legacy mode still reproduces it |
+| EXP-01 | High | No limit on code attempts | Fixed (QA-15) |
+| EXP-02 | Medium | `Content-Type` is not checked | Fixed (QA-17) |
+| EXP-03 | Medium | No request body size limit | Fixed (QA-18) |
+| EXP-04 | Low | A wrong HTTP method returns 404 instead of 405 | Fixed (QA-16) |
+| EXP-05 | Low | Title length is counted in UTF-16 units | Open |
+| EXP-06 | Low | The UI does not trim spaces around the code | Open |
+| EXP-07 | Low | `/api/requests/001` and `/api/requests/1` point to the same resource | Open |
+| EXP-08 | Low | A network failure shows the raw browser message | Open |
+| EXP-09 | Low | Invalid `?request=` values are handled inconsistently | Open |
 
-Detail EXP-01 sampai EXP-09 ada di [EXPLORATORY-001](EXPLORATORY-001.md), dan BUG-001 di
-[laporan bug](BUG-001.md).
+Details for EXP-01 to EXP-09 are in [EXPLORATORY-001](EXPLORATORY-001.md) and for BUG-001 in
+the [bug report](BUG-001.md). Both documents are in Indonesian.
 
-## Risiko dan keterbatasan
+## Risks and limitations
 
-- **Satu browser.** UI hanya diuji di Chromium. Firefox, WebKit, dan perangkat nyata belum dicakup.
-- **Tanpa aksesibilitas dan performa.** Tidak ada pemeriksaan pembaca layar, kontras, atau beban.
-- **Masa kunci default belum dijalankan otomatis.** Tes memakai masa kunci 1,5 detik agar cepat.
-  Nilai default 60 detik hanya dicek manual satu kali: header `Retry-After: 60` muncul pada
-  permintaan terkunci.
-- **Tes konkurensi bersifat regresi.** Kode server membaca dan memperbarui status secara
-  sinkron dalam satu proses Node.js, jadi tes QA-14 menjaga perilaku yang benar tetapi tidak
-  membuktikan keamanan di bawah banyak proses atau database bersama.
-- **Tanpa autentikasi.** Kode persetujuan adalah fixture tetap yang bahkan ditampilkan di UI.
-  Lab ini menguji aturan bisnis, bukan keamanan produksi.
-- **Sesi exploratory singkat dan berbasis skrip.** Eksplorasi manual yang lebih panjang
-  kemungkinan menemukan hal lain.
-- **CI belum diverifikasi untuk commit terbaru.** Commit pada siklus ini belum di-push. Run CI
-  terakhir yang saya ketahui lulus pada commit sebelumnya. Langkah Newman dan `check:trace`
-  di workflow baru terbukti berjalan secara lokal saja.
-- **Peringatan audit pada dependensi dev.** Newman 6.2.3 membawa 20 peringatan `npm audit`
-  pada dependensi transitifnya (termasuk satu critical). `npm audit --omit=dev` menghasilkan
-  0 temuan. Alat ini hanya menjalankan koleksi milik sendiri terhadap `127.0.0.1`.
+- **One browser.** The UI is tested in Chromium only. Firefox, WebKit, and real devices are not covered.
+- **No accessibility or performance testing.** There are no screen reader, contrast, or load checks.
+- **The default lock period is not run automatically.** Tests use a 1.5-second lock so they stay fast.
+  The 60-second default was checked by hand once: a locked request returned `Retry-After: 60`.
+- **The concurrency test is a regression test.** The server reads and updates the status
+  synchronously inside one Node.js process, so QA-14 protects the correct behavior but does not
+  prove safety under multiple processes or a shared database.
+- **No authentication.** The approval code is a fixed fixture that the UI even displays. The lab
+  tests business rules, not production security.
+- **The exploratory session was short and script-based.** A longer manual session would likely find more.
+- **CI is not verified for the latest commits.** The commits in this cycle have not been pushed.
+  The last CI run known to pass was on an earlier commit. The Newman and `check:trace` steps in
+  the workflow have only been proven to run locally.
+- **Audit warnings in dev dependencies.** Newman 6.2.3 brings 20 `npm audit` warnings in its
+  transitive dependencies (one of them critical). `npm audit --omit=dev` reports 0 findings. The
+  tool only runs the project's own collection against `127.0.0.1`.
 
-## Cara mengulang
+## How to repeat
 
 ```sh
 npm ci
@@ -100,5 +99,5 @@ npx playwright install chromium
 npm run check:trace
 npm test
 npm run test:postman
-npm run test:bug     # dua kegagalan @leading-zero diharapkan
+npm run test:bug     # two @leading-zero failures are expected
 ```

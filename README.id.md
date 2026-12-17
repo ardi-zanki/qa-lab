@@ -45,7 +45,7 @@ permintaan. Aplikasi menyimpan data demo di `var/approval.sqlite`.
 
 Perilaku yang diharapkan ada di [spesifikasi kebutuhan](docs/REQUIREMENTS.md).
 Hasil eksplorasi di luar skenario terstruktur ada di [catatan sesi exploratory](docs/EXPLORATORY-001.md),
-dan hasil satu siklus pengujian ada di [laporan ringkasan hasil tes](docs/TEST-SUMMARY.md).
+dan hasil satu siklus pengujian ada di [laporan ringkasan hasil tes](docs/TEST-SUMMARY.id.md).
 Ikuti [matriks pengujian](docs/TEST-PLAN.md) (dipetakan ke tes otomatis di
 [matriks traceability](docs/TRACEABILITY.md)) dan
 [kontrak API](docs/API.md). Saat aplikasi berjalan, impor
