@@ -1,92 +1,79 @@
 # Document Approval QA Lab
 
+**English** | [Bahasa Indonesia](README.id.md)
+
 [![QA checks](https://github.com/ardi-zanki/qa-lab/actions/workflows/qa.yml/badge.svg?branch=main)](https://github.com/ardi-zanki/qa-lab/actions/workflows/qa.yml)
 
-Proyek portofolio QA untuk alur persetujuan dokumen dengan kode enam digit.
-Data dan kode hanya fixture sintetis. Aplikasi ini tidak mengelola dokumen nyata,
-memverifikasi identitas, atau membuat tanda tangan elektronik.
+A personal QA portfolio project. It tests a small document approval flow in which a
+request moves from `pending` to `approved` once the correct six-digit code is submitted.
+The application is deliberately small so the testing work is the point: risk analysis,
+test design, API and browser automation, and defect investigation.
 
-**Teknologi:** Node.js 24 (`node:sqlite`), SQLite, HTML, CSS, JavaScript,
-Playwright Test, Postman, dan GitHub Actions.
+All data and codes are synthetic fixtures. The app does not handle real documents,
+verify identity, or create electronic signatures.
 
-![Tampilan awal aplikasi Document Approval QA Lab dengan formulir pembuatan permintaan](docs/images/app-preview.png)
+**Stack:** Node.js 24 (`node:sqlite`), SQLite, plain HTML/CSS/JavaScript,
+Playwright Test, Postman, GitHub Actions.
 
-![Tampilan aplikasi dengan permintaan Purchase request berstatus Approved dan waktu persetujuan WIB](docs/images/approved-state.png)
+![Document Approval QA Lab with the request creation form](docs/images/app-preview.png)
 
-## Studi kasus kode 042731
+## What this project demonstrates
 
-1. **Risiko.** Kode yang valid harus bisa menyetujui permintaan. Kode yang salah harus membiarkan status tetap `pending`.
-2. **Bug.** Pada mode legacy, `042731` ditolak dengan `422 INCORRECT_CODE` dan permintaan tetap `pending`.
-3. **Bukti.** Trace browser memperlihatkan bahwa UI mengirim kode sebagai teks dan menerima `422`. Tes API langsung menghasilkan respons yang sama sehingga masalah bisa dilokalisasi ke server.
-4. **Perbaikan.** Server membandingkan kode sebagai teks enam digit agar nol di depan tetap dipertahankan.
-5. **Regresi.** Jalankan `npm test` untuk memeriksa kode valid dan tidak valid, status setelah reload, persetujuan ulang, sinkronisasi status di dua tab, serta judul panjang di layar sempit. `npm run test:bug` menjalankan dua tes reproduksi yang sengaja gagal di mode legacy.
+| Skill | Evidence |
+| --- | --- |
+| Risk-based test design | [Test plan](docs/TEST-PLAN.md) with 12 scenarios: normal, negative, recovery, edge, replay, multi-tab, layout |
+| API testing | [API contract](docs/API.md), Playwright API tests, and a [Postman collection](postman/Document-Approval-QA.postman_collection.json) with assertions on status, error codes, and persisted state |
+| UI automation | Playwright browser tests for the approval flow, form validation, two-tab conflicts, and a 390 px layout |
+| Defect investigation | [BUG-001](docs/BUG-001.md): a leading-zero code is rejected. The write-up uses a Playwright trace to separate a UI problem from a server problem |
+| CI | GitHub Actions runs the suite on every push |
 
-![Playwright Trace Viewer menampilkan request persetujuan kode 042731 dan respons HTTP 422 pada mode legacy](docs/images/leading-zero-trace.png)
+## Case study: code `042731`
 
-Lihat [laporan BUG-001](docs/BUG-001.md) dan [rencana pengujian](docs/TEST-PLAN.md) untuk langkah reproduksi dan hasil yang diharapkan.
+The legacy mode contains a **seeded defect** (switched on with `APPROVAL_LEGACY_BUG=1`).
+I added it on purpose so the investigation can be reproduced by anyone, and the report
+treats it as an exercise, not as a bug found in production.
 
-## Menjalankan proyek
+1. **Risk.** A valid code must approve the request. A wrong code must leave it `pending`.
+2. **Symptom.** In legacy mode the valid code `042731` returns `422 INCORRECT_CODE`.
+3. **Evidence.** The Playwright trace shows the UI sends the code as a string and gets `422`.
+   A direct API test returns the same response, so the fault is on the server.
+4. **Root cause.** The server converts the code to a number, which drops the leading zero.
+5. **Fix and regression.** The server compares the code as a six-digit string.
+   `npm test` covers valid and invalid codes, status after reload, repeated approval,
+   two-tab consistency, and a long title on a narrow screen.
 
-Siapkan Node.js 24 atau lebih baru. Jalankan perintah berikut dari folder proyek.
+![Playwright trace showing HTTP 422 for code 042731 in legacy mode](docs/images/leading-zero-trace.png)
+
+## Run it
+
+Requires Node.js 24 or later.
 
 ```sh
 npm ci
 npx playwright install chromium
-npm start
+npm start            # app at http://127.0.0.1:4173
+npm test             # Playwright API and browser tests (fixed mode)
+npm run test:bug     # reproduces BUG-001 in legacy mode; two tests are expected to fail
+npm run report       # open the HTML report
 ```
 
-Buka [aplikasi lokal](http://127.0.0.1:4173/). Isi judul, pilih **Standard code**
-(`123456`) atau **Code with leading zero** (`042731`), lalu buat dan setujui
-permintaan. Aplikasi menyimpan data demo di `var/approval.sqlite`.
+To try the flow by hand, create a request, choose **Standard code** (`123456`) or
+**Code with leading zero** (`042731`), and approve it. For the Postman collection,
+import it while the app is running and use the Collection Runner from start to finish.
 
-### Pengujian manual dan Postman
+## Repository layout
 
-Ikuti [matriks pengujian](docs/TEST-PLAN.md) dan
-[kontrak API](docs/API.md). Saat aplikasi berjalan, impor
-[koleksi Postman](postman/Document-Approval-QA.postman_collection.json).
-Jalankan koleksi dari awal sampai akhir di **Collection Runner**. Variabel
-`baseUrl` sudah menunjuk ke aplikasi lokal. Setiap run membuat dua record baru
-dan menggunakan ID dari respons create.
+| Path | Contents |
+| --- | --- |
+| `app/` | Node HTTP server and the browser UI |
+| `tests/` | Playwright API and browser specs |
+| `postman/` | Postman collection |
+| `docs/` | Test plan, API contract, bug report, screenshots |
+| `.github/workflows/qa.yml` | CI pipeline |
 
-Untuk melihat data yang tersimpan di SQLite, jalankan kueri berikut dari folder
-proyek. Cocokkan ID dengan respons `POST /api/requests`.
+The documents in `docs/` are written in Indonesian. The application, test code, and
+test names are in English.
 
-```sh
-sqlite3 -header -column var/approval.sqlite \
-  'SELECT id, fixture, status, approved_at FROM approval_requests ORDER BY id;'
-```
+## License
 
-### Playwright dan investigasi bug
-
-```sh
-npm test
-npm run report
-```
-
-Playwright menyalakan server sendiri dan memakai database sementara di memori.
-Jalankan skenario regresi pada versi yang sengaja bermasalah dengan perintah
-berikut. Dua tes diharapkan gagal dengan HTTP `422` saat mengharapkan `200`.
-
-```sh
-npm run test:bug
-npm run report -- playwright-report-legacy
-```
-
-Buka **Trace** pada tes browser yang gagal dan ikuti langkah investigasi di
-[laporan BUG-001](docs/BUG-001.md). Untuk mereproduksi secara manual, hentikan
-server manual yang sedang berjalan dan jalankan
-`APPROVAL_LEGACY_BUG=1 npm start` (macOS/Linux). Buat permintaan baru sebelum
-membandingkan kedua mode.
-
-## GitHub Actions
-
-Lihat [hasil run GitHub Actions](https://github.com/ardi-zanki/qa-lab/actions/workflows/qa.yml).
-[Workflow QA](.github/workflows/qa.yml) menjalankan tes API dan browser pada
-push, pull request, atau pemicu manual. Unduh artefak `playwright-report`
-dari halaman run untuk memeriksa hasil tes. Untuk kegagalan browser, laporan
-menyertakan trace. Mode bug dijalankan terpisah dari workflow regresi normal.
-
-## Referensi
-
-- [Playwright di GitHub Actions](https://playwright.dev/docs/ci)
-- [Postman Collection Runner](https://learning.postman.com/docs/tests-and-scripts/running-collections/intro-to-collection-runs)
+MIT. See [LICENSE](LICENSE).
