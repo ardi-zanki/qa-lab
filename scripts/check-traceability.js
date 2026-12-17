@@ -1,5 +1,5 @@
-// Verifies that the test plan, the Playwright test titles, and the traceability
-// matrix refer to the same set of QA-xx scenario IDs.
+// Verifies that the requirements, the test plan, the Playwright test titles, and
+// the traceability matrix refer to the same set of QA-xx scenario IDs.
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -9,6 +9,7 @@ const rowIds = text => new Set([...text.matchAll(/^\| (QA-\d+) \|/gm)].map(match
 
 const planIds = rowIds(read('docs/TEST-PLAN.md'));
 const matrixIds = rowIds(read('docs/TRACEABILITY.md'));
+const requirementIds = new Set([...read('docs/REQUIREMENTS.md').matchAll(/\bQA-\d+\b/g)].map(match => match[0]));
 
 const testIds = new Set();
 const testsDir = fileURLToPath(new URL('tests/', root));
@@ -27,6 +28,12 @@ for (const id of planIds) {
   if (!testIds.has(id)) problems.push(`${id} is in the test plan but no test uses it.`);
   if (!matrixIds.has(id)) problems.push(`${id} is in the test plan but missing from TRACEABILITY.md.`);
 }
+for (const id of planIds) {
+  if (!requirementIds.has(id)) problems.push(`${id} is in the test plan but no requirement in REQUIREMENTS.md refers to it.`);
+}
+for (const id of requirementIds) {
+  if (!planIds.has(id)) problems.push(`${id} is referenced in REQUIREMENTS.md but missing from the test plan.`);
+}
 for (const id of testIds) {
   if (!planIds.has(id)) problems.push(`${id} is used by a test but missing from the test plan.`);
 }
@@ -38,4 +45,4 @@ if (problems.length > 0 || process.exitCode) {
   for (const problem of problems) console.error(problem);
   process.exit(1);
 }
-console.log(`Traceability OK: ${planIds.size} scenarios, all covered by tests and listed in the matrix.`);
+console.log(`Traceability OK: ${planIds.size} scenarios, each linked to a requirement, a test, and the matrix.`);

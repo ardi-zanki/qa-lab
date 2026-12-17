@@ -1,13 +1,15 @@
 # Matriks traceability
 
-Matriks ini menghubungkan setiap skenario di [rencana pengujian](TEST-PLAN.md)
-dengan tes otomatis yang memeriksanya. ID skenario (`QA-xx`) dipakai sebagai
+Matriks ini menghubungkan kebutuhan di [spesifikasi](REQUIREMENTS.md), skenario di
+[rencana pengujian](TEST-PLAN.md),
+dan tes otomatis yang memeriksanya. ID skenario (`QA-xx`) dipakai sebagai
 awalan nama tes Playwright, jadi `npx playwright test --grep "QA-05"` menjalankan
 semua tes untuk skenario itu.
 
 `npm run check:trace` memeriksa bahwa matriks ini tetap sinkron: setiap ID di
-rencana pengujian punya minimal satu tes Playwright dan baris di tabel ini, dan
-tidak ada tes yang memakai ID yang tidak ada di rencana. CI menjalankan
+rencana pengujian punya minimal satu tes Playwright, satu baris di tabel ini, dan
+satu rujukan dari spesifikasi kebutuhan. Tidak boleh ada tes atau rujukan dengan
+ID yang tidak ada di rencana. CI menjalankan
 pemeriksaan itu sebelum tes.
 
 | ID | Skenario | Tes API (`tests/approval.api.spec.js`) | Tes UI (`tests/approval.web.spec.js`) | Postman |
