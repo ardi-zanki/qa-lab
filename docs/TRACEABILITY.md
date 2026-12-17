@@ -13,7 +13,7 @@ requirements specification. No test or reference may use an ID that is not in th
 It also checks that the English and Indonesian versions of each document mention the same
 IDs. CI runs that check before the tests.
 
-| ID | Scenario | API test (`tests/approval.api.spec.js`) | UI test (`tests/approval.web.spec.js`) | Postman |
+| ID | Scenario | API test (`tests/approval.api.spec.ts`) | UI test (`tests/approval.web.spec.ts`) | Postman |
 | --- | --- | --- | --- | --- |
 | QA-01 | Normal flow: a valid code approves the request | valid code approves a request and persists the timestamp | approves a request and shows the saved state after reload | Approve with the correct standard code |
 | QA-02 | A wrong code is rejected, status stays pending | rejects a wrong six-digit code without changing the request | shows an error for a wrong code and lets the user retry | Reject incorrect code |

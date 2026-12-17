@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
+import type { ApprovalRequest, Fixture } from './support.js';
 
-async function createRequest(page, fixture = 'standard') {
+async function createRequest(page: Page, fixture: Fixture = 'standard') {
   await page.goto('/');
   await page.getByLabel('Document title').fill('Purchase request');
   await page.getByLabel('Test fixture').selectOption(fixture);
@@ -8,7 +9,7 @@ async function createRequest(page, fixture = 'standard') {
   await expect(page.getByRole('status')).toHaveText('Status: Pending');
 }
 
-async function submitCode(page, code) {
+async function submitCode(page: Page, code: string) {
   await page.getByLabel('Approval code').fill(code);
   const approvalResponse = page.waitForResponse(
     response => response.request().method() === 'POST' && response.url().endsWith('/approve'),
@@ -30,7 +31,7 @@ test('[QA-13] blocks an empty title in the form', async ({ page }) => {
   await page.getByRole('button', { name: 'Create request' }).click();
 
   await expect(titleInput).toBeFocused();
-  expect(await titleInput.evaluate(input => input.validity.valueMissing)).toBe(true);
+  expect(await titleInput.evaluate((input: HTMLInputElement) => input.validity.valueMissing)).toBe(true);
   await expect(page.locator('#title-error')).toHaveText('Enter a document title.');
   expect(createRequests).toBe(0);
   await expect(page.locator('#request')).toBeHidden();
@@ -104,7 +105,7 @@ test('[QA-07] refreshes a stale approval in a second tab without changing the ti
 
   const firstApproval = await submitCode(page, '123456');
   expect(firstApproval.status()).toBe(200);
-  const { approvedAt } = await firstApproval.json();
+  const { approvedAt }: ApprovalRequest = await firstApproval.json();
   await expect(page.getByRole('status')).toHaveText('Status: Approved');
 
   const duplicate = await submitCode(secondTab, '123456');
@@ -118,7 +119,7 @@ test('[QA-07] refreshes a stale approval in a second tab without changing the ti
     hour: '2-digit',
     minute: '2-digit',
     timeZone: 'Asia/Jakarta',
-  }).format(new Date(approvedAt));
+  }).format(new Date(approvedAt!));
   await expect(secondTab.getByText(`Approved at: ${formattedApprovalTime} WIB`, { exact: true })).toBeVisible();
   await expect(secondTab.getByRole('button', { name: 'Approve document' })).toBeHidden();
 });
@@ -129,10 +130,10 @@ test('[QA-07][QA-14] synchronizes two tabs after simultaneous approval attempts'
   await secondTab.goto(page.url());
   await expect(secondTab.getByRole('status')).toHaveText('Status: Pending');
 
-  let releaseApprovals;
-  const bothApprovalsReady = new Promise(resolve => { releaseApprovals = resolve; });
+  let releaseApprovals!: () => void;
+  const bothApprovalsReady = new Promise<void>(resolve => { releaseApprovals = resolve; });
   let approvalsSeen = 0;
-  const holdApproval = async route => {
+  const holdApproval = async (route: Route) => {
     approvalsSeen += 1;
     if (approvalsSeen === 2) releaseApprovals();
     await bothApprovalsReady;

@@ -9,14 +9,17 @@
   },
   "scripts": {
     "start": "node app/server.js",
+    "typecheck": "tsc",
     "test": "playwright test",
     "test:postman": "node scripts/run-postman.js",
     "check:trace": "node scripts/check-traceability.js",
-    "test:bug": "playwright test --config playwright.legacy.config.js --grep @leading-zero",
+    "test:bug": "playwright test --config playwright.legacy.config.ts --grep @leading-zero",
     "report": "playwright show-report"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
-    "newman": "6.2.3"
+    "@types/node": "24.19.5",
+    "newman": "6.2.3",
+    "typescript": "7.0.2"
   }
 }

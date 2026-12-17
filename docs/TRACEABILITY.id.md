@@ -15,7 +15,7 @@ ID yang tidak ada di rencana. Skrip itu juga memeriksa bahwa
 versi Inggris dan Indonesia setiap dokumen memuat ID yang sama. CI menjalankan
 pemeriksaan itu sebelum tes.
 
-| ID | Skenario | Tes API (`tests/approval.api.spec.js`) | Tes UI (`tests/approval.web.spec.js`) | Postman |
+| ID | Skenario | Tes API (`tests/approval.api.spec.ts`) | Tes UI (`tests/approval.web.spec.ts`) | Postman |
 | --- | --- | --- | --- | --- |
 | QA-01 | Alur normal: kode valid menyetujui permintaan | valid code approves a request and persists the timestamp | approves a request and shows the saved state after reload | Approve with the correct standard code |
 | QA-02 | Kode salah ditolak, status tetap pending | rejects a wrong six-digit code without changing the request | shows an error for a wrong code and lets the user retry | Reject incorrect code |

@@ -9,7 +9,7 @@ Data dan kode hanya fixture sintetis. Aplikasi ini tidak mengelola dokumen nyata
 memverifikasi identitas, atau membuat tanda tangan elektronik.
 
 **Teknologi:** Node.js 24 (`node:sqlite`), SQLite, HTML, CSS, JavaScript,
-Playwright Test, Postman, dan GitHub Actions.
+Playwright Test (TypeScript), Postman, dan GitHub Actions.
 
 ![Tampilan awal aplikasi Document Approval QA Lab dengan formulir pembuatan permintaan](docs/images/app-preview.png)
 

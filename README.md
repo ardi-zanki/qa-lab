@@ -13,7 +13,7 @@ All data and codes are synthetic fixtures. The app does not handle real document
 verify identity, or create electronic signatures.
 
 **Stack:** Node.js 24 (`node:sqlite`), SQLite, plain HTML/CSS/JavaScript,
-Playwright Test, Postman, GitHub Actions.
+Playwright Test (TypeScript), Postman, GitHub Actions.
 
 ![Document Approval QA Lab with the request creation form](docs/images/app-preview.png)
 
@@ -56,6 +56,7 @@ npm ci
 npx playwright install chromium
 npm start            # app at http://127.0.0.1:4173
 npm test             # Playwright API and browser tests (fixed mode)
+npm run typecheck    # type-checks the Playwright specs and configs (TypeScript)
 npm run check:trace  # checks that test plan, test titles and traceability matrix agree
 npm run test:postman # runs the Postman collection with Newman against a temporary app instance
 npm run test:bug     # reproduces BUG-001 in legacy mode; two tests are expected to fail
@@ -73,7 +74,7 @@ and uploads a JUnit report.
 | Path | Contents |
 | --- | --- |
 | `app/` | Node HTTP server and the browser UI |
-| `tests/` | Playwright API and browser specs |
+| `tests/` | Playwright API and browser specs in TypeScript, with shared API types |
 | `postman/` | Postman collection |
 | `scripts/` | Helper that runs the collection with Newman |
 | `docs/` | Requirements (user stories and acceptance criteria), test plan, traceability matrix, exploratory session note, test summary report, API contract, bug report, screenshots |

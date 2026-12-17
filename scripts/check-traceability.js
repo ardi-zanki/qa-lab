@@ -13,7 +13,7 @@ const requirementIds = new Set([...read('docs/REQUIREMENTS.md').matchAll(/\bQA-\
 
 const testIds = new Set();
 const testsDir = fileURLToPath(new URL('tests/', root));
-for (const file of readdirSync(testsDir).filter(name => name.endsWith('.spec.js'))) {
+for (const file of readdirSync(testsDir).filter(name => name.endsWith('.spec.ts'))) {
   const source = readFileSync(`${testsDir}${file}`, 'utf8');
   for (const [, title] of source.matchAll(/^test\('((?:[^'\\]|\\.)*)'/gm)) {
     const ids = [...title.matchAll(/\[(QA-\d+)\]/g)].map(match => match[1]);

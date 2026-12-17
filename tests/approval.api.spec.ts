@@ -1,11 +1,12 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type APIRequestContext } from '@playwright/test';
+import type { ApprovalRequest, Fixture } from './support.js';
 
-async function createRequest(request, fixture = 'standard') {
+async function createRequest(request: APIRequestContext, fixture: Fixture = 'standard') {
   const response = await request.post('/api/requests', {
     data: { title: 'Purchase request', fixture },
   });
   expect(response.status()).toBe(201);
-  const record = await response.json();
+  const record: ApprovalRequest = await response.json();
   expect(record).toEqual({
     id: expect.any(Number),
     title: 'Purchase request',
@@ -136,16 +137,16 @@ test('[QA-14] allows only one of two simultaneous approvals', async ({ request }
   const conflictResponses = responses.filter(response => response.status() === 409);
   expect(approvedResponses).toHaveLength(1);
   expect(conflictResponses).toHaveLength(1);
-  expect(await conflictResponses[0].json()).toMatchObject({
+  expect(await conflictResponses[0]!.json()).toMatchObject({
     error: { code: 'ALREADY_APPROVED' },
   });
 
-  const approved = await approvedResponses[0].json();
+  const approved: ApprovalRequest = await approvedResponses[0]!.json();
   expect(approved).toMatchObject({ status: 'approved', approvedAt: expect.any(String) });
   expect(await (await request.get(url)).json()).toEqual(approved);
 });
 
-async function approve(request, url, code) {
+async function approve(request: APIRequestContext, url: string, code: unknown) {
   return request.post(`${url}/approve`, { data: { code } });
 }
 
@@ -201,7 +202,7 @@ test('[QA-15] an already approved request reports 409, not 429', async ({ reques
 
 test('[QA-16] answers 405 with an Allow header when the method does not match the route', async ({ request }) => {
   const url = await createRequest(request);
-  const cases = [
+  const cases: [method: string, path: string, allow: string][] = [
     ['DELETE', url, 'GET'],
     ['PUT', url, 'GET'],
     ['PATCH', url, 'GET'],
@@ -252,7 +253,7 @@ test('[QA-17] accepts only application/json request bodies', async ({ request })
 
 test('[QA-18] rejects request bodies larger than 1024 bytes', async ({ request }) => {
   const baseBody = '{"title":"Purchase request","fixture":"standard"}';
-  const bodyOfSize = size => Buffer.from(baseBody + ' '.repeat(size - baseBody.length));
+  const bodyOfSize = (size: number) => Buffer.from(baseBody + ' '.repeat(size - baseBody.length));
   const headers = { 'content-type': 'application/json' };
 
   const atLimit = await request.post('/api/requests', { data: bodyOfSize(1024), headers });
