@@ -7,10 +7,10 @@ run nyata pada tanggal dan commit di bawah, bukan dari template.
 
 | Item | Nilai |
 | --- | --- |
-| Tanggal | 17 Desember 2026, 08:37 WIB |
-| Build | commit `0d4bf8f`, branch `main` |
-| Lingkungan | macOS, Node.js 24.24.0, Chromium dari Playwright 1.66.0, Newman 6.2.3 |
-| CI | Run GitHub Actions pada commit `bd7dab4` lulus: `check:trace`, `npm test`, dan `npm run test:postman` ([run](https://github.com/ardi-zanki/qa-lab/actions/runs/49953264817)). Angka di laporan ini berasal dari run lokal pada `0d4bf8f`; commit sesudahnya hanya mengubah dokumen dan skrip `check:trace`. |
+| Tanggal | 17 Desember 2026, 09:16 WIB |
+| Build | commit `abff466`, branch `main` |
+| Lingkungan | macOS, Node.js 24.24.0, Chromium dari Playwright 1.66.0, TypeScript 7.0.2, Newman 6.2.3 |
+| CI | Run GitHub Actions pada commit yang sama, `abff466`, lulus: `typecheck`, `check:trace`, `npm test`, dan `npm run test:postman` ([run](https://github.com/ardi-zanki/qa-lab/actions/runs/49957406176)). Angka lokal di bawah berasal dari commit ini. |
 | Mode aplikasi | Fixed (utama) dan legacy (hanya untuk reproduksi BUG-001) |
 | Database | SQLite di memori, masa kunci 1,5 detik (`APPROVAL_LOCK_MS`) |
 
@@ -27,14 +27,16 @@ EXP-09) yang sengaja tidak diperbaiki, lihat bagian *Defect dan temuan*.
 | --- | --- | --- | --- | --- | --- |
 | Playwright API | `npm test` | 16 | 16 | 0 | bagian dari run di bawah |
 | Playwright UI (Chromium) | `npm test` | 9 | 9 | 0 | bagian dari run di bawah |
-| **Playwright total, mode fixed** | `npm test` | **25** | **25** | **0** | 6,0 detik |
-| Postman (Newman) | `npm run test:postman` | 11 request, 22 assertion | 22 | 0 | 0,15 detik |
-| Playwright, mode legacy | `npm run test:bug` | 25 | 23 | 2 (diharapkan) | 6,1 detik |
+| **Playwright total, mode fixed** | `npm test` | **25** | **25** | **0** | 6,3 detik |
+| Postman (Newman) | `npm run test:postman` | 11 request, 22 assertion | 22 | 0 | 0,16 detik |
+| Playwright, mode legacy | `npm run test:bug` | 25 | 23 | 2 (diharapkan) | 6,4 detik |
+| Pemeriksaan tipe (TypeScript) | `npm run typecheck` | Spec dan config | tanpa error | 0 | 0,5 detik |
 | Konsistensi dokumen | `npm run check:trace` | 18 skenario | 18 | 0 | kurang dari 1 detik |
 
 - Tidak ada tes yang flaky atau dilewati. Seluruh suite Playwright dijalankan berulang
   (`--repeat-each 2`, tiga kali) setelah fitur batas percobaan ditambahkan dan tetap
-  stabil.
+  stabil. Spec dan config kemudian dikonversi ke TypeScript, dan suite dijalankan ulang untuk
+  laporan ini dengan hasil yang sama.
 - Dua kegagalan di mode legacy adalah dua tes `@leading-zero` (QA-05, API dan UI). Itu hasil
   yang diharapkan: tes tersebut mereproduksi BUG-001 dan lulus pada mode fixed.
 

@@ -7,10 +7,10 @@ run on the date and commit below, not from a template.
 
 | Item | Value |
 | --- | --- |
-| Date | 17 December 2026, 08:37 WIB |
-| Build | commit `0d4bf8f`, branch `main` |
-| Environment | macOS, Node.js 24.24.0, Chromium from Playwright 1.66.0, Newman 6.2.3 |
-| CI | GitHub Actions run on commit `bd7dab4` passed: `check:trace`, `npm test`, and `npm run test:postman` ([run](https://github.com/ardi-zanki/qa-lab/actions/runs/49953264817)). The numbers in this report come from a local run on `0d4bf8f`; later commits changed only documents and the `check:trace` script. |
+| Date | 17 December 2026, 09:16 WIB |
+| Build | commit `abff466`, branch `main` |
+| Environment | macOS, Node.js 24.24.0, Chromium from Playwright 1.66.0, TypeScript 7.0.2, Newman 6.2.3 |
+| CI | GitHub Actions run on the same commit `abff466` passed: `typecheck`, `check:trace`, `npm test`, and `npm run test:postman` ([run](https://github.com/ardi-zanki/qa-lab/actions/runs/49957406176)). The local numbers below come from this commit. |
 | App mode | Fixed (main) and legacy (only to reproduce BUG-001) |
 | Database | In-memory SQLite, lock period 1.5 seconds (`APPROVAL_LOCK_MS`) |
 
@@ -27,13 +27,15 @@ purpose; see *Defects and findings*.
 | --- | --- | --- | --- | --- | --- |
 | Playwright API | `npm test` | 16 | 16 | 0 | part of the run below |
 | Playwright UI (Chromium) | `npm test` | 9 | 9 | 0 | part of the run below |
-| **Playwright total, fixed mode** | `npm test` | **25** | **25** | **0** | 6.0 s |
-| Postman (Newman) | `npm run test:postman` | 11 requests, 22 assertions | 22 | 0 | 0.15 s |
-| Playwright, legacy mode | `npm run test:bug` | 25 | 23 | 2 (expected) | 6.1 s |
+| **Playwright total, fixed mode** | `npm test` | **25** | **25** | **0** | 6.3 s |
+| Postman (Newman) | `npm run test:postman` | 11 requests, 22 assertions | 22 | 0 | 0.16 s |
+| Playwright, legacy mode | `npm run test:bug` | 25 | 23 | 2 (expected) | 6.4 s |
+| Type check (TypeScript) | `npm run typecheck` | Specs and configs | no errors | 0 | 0.5 s |
 | Document consistency | `npm run check:trace` | 18 scenarios | 18 | 0 | under 1 s |
 
 - No test is flaky or skipped. After the attempt limit was added, the whole Playwright suite
-  was run repeatedly (`--repeat-each 2`, three times) and stayed stable.
+  was run repeatedly (`--repeat-each 2`, three times) and stayed stable. The specs and configs
+  were later converted to TypeScript, and the suite was rerun for this report with the same results.
 - The two failures in legacy mode are the two `@leading-zero` tests (QA-05, API and UI). This
   is the expected result: those tests reproduce BUG-001 and pass in fixed mode.
 
