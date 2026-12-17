@@ -198,3 +198,78 @@ test('[QA-15] an already approved request reports 409, not 429', async ({ reques
     expect(replay.status()).toBe(409);
   }
 });
+
+test('[QA-16] answers 405 with an Allow header when the method does not match the route', async ({ request }) => {
+  const url = await createRequest(request);
+  const cases = [
+    ['DELETE', url, 'GET'],
+    ['PUT', url, 'GET'],
+    ['PATCH', url, 'GET'],
+    ['POST', url, 'GET'],
+    ['GET', `${url}/approve`, 'POST'],
+    ['DELETE', `${url}/approve`, 'POST'],
+    ['GET', '/api/requests', 'POST'],
+    ['DELETE', '/api/requests', 'POST'],
+    ['POST', '/', 'GET'],
+  ];
+  for (const [method, path, allow] of cases) {
+    const response = await request.fetch(path, { method, data: {} });
+    expect(response.status(), `${method} ${path}`).toBe(405);
+    expect(response.headers().allow, `${method} ${path}`).toBe(allow);
+    expect(await response.json()).toMatchObject({ error: { code: 'METHOD_NOT_ALLOWED' } });
+  }
+
+  const head = await request.head('/');
+  expect(head.status()).toBe(405);
+  expect(head.headers().allow).toBe('GET');
+
+  // Rejected methods must not change the request.
+  expect(await (await request.get(url)).json()).toMatchObject({ status: 'pending', approvedAt: null });
+});
+
+test('[QA-17] accepts only application/json request bodies', async ({ request }) => {
+  const url = await createRequest(request);
+  const body = Buffer.from('{"title":"Purchase request","fixture":"standard"}');
+  for (const contentType of ['text/plain', 'application/x-www-form-urlencoded', 'application/octet-stream', 'text/json', 'application/jsonx']) {
+    const response = await request.post('/api/requests', { data: body, headers: { 'content-type': contentType } });
+    expect(response.status(), contentType).toBe(415);
+    expect(await response.json()).toMatchObject({ error: { code: 'UNSUPPORTED_MEDIA_TYPE' } });
+  }
+
+  const approval = await request.post(`${url}/approve`, {
+    data: Buffer.from('{"code":"123456"}'),
+    headers: { 'content-type': 'text/plain' },
+  });
+  expect(approval.status()).toBe(415);
+  expect(await (await request.get(url)).json()).toMatchObject({ status: 'pending', approvedAt: null });
+
+  const withCharset = await request.post('/api/requests', {
+    data: body,
+    headers: { 'content-type': 'Application/JSON; charset=utf-8' },
+  });
+  expect(withCharset.status()).toBe(201);
+});
+
+test('[QA-18] rejects request bodies larger than 1024 bytes', async ({ request }) => {
+  const baseBody = '{"title":"Purchase request","fixture":"standard"}';
+  const bodyOfSize = size => Buffer.from(baseBody + ' '.repeat(size - baseBody.length));
+  const headers = { 'content-type': 'application/json' };
+
+  const atLimit = await request.post('/api/requests', { data: bodyOfSize(1024), headers });
+  expect(atLimit.status()).toBe(201);
+
+  for (const size of [1025, 1024 * 1024]) {
+    const response = await request.post('/api/requests', { data: bodyOfSize(size), headers });
+    expect(response.status(), `${size} bytes`).toBe(413);
+    expect(await response.json()).toMatchObject({ error: { code: 'PAYLOAD_TOO_LARGE' } });
+  }
+
+  const url = await createRequest(request);
+  const oversizedApproval = Buffer.from(`{"code":"123456"${' '.repeat(2048)}}`);
+  const approval = await request.post(`${url}/approve`, { data: oversizedApproval, headers });
+  expect(approval.status()).toBe(413);
+  expect(await (await request.get(url)).json()).toMatchObject({ status: 'pending', approvedAt: null });
+
+  // The server keeps working after refusing a large body.
+  expect((await request.get(url)).status()).toBe(200);
+});

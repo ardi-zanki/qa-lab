@@ -76,6 +76,9 @@ sama agar klien bisa menanganinya secara otomatis.
 | AC-06.1 | Semua kesalahan memakai bentuk `{"error":{"code","message"}}`. | QA-11, QA-12 |
 | AC-06.2 | Body JSON yang rusak menghasilkan `400 INVALID_JSON` dan tidak mengubah data. | QA-11 |
 | AC-06.3 | ID permintaan yang tidak ada dan rute API yang tidak dikenal menghasilkan `404 NOT_FOUND`. | QA-12 |
+| AC-06.4 | Metode HTTP yang tidak sesuai dengan rute menghasilkan `405 METHOD_NOT_ALLOWED` dengan header `Allow`, dan tidak mengubah data. | QA-16 |
+| AC-06.5 | Body permintaan yang bukan `application/json` menghasilkan `415 UNSUPPORTED_MEDIA_TYPE`. | QA-17 |
+| AC-06.6 | Body permintaan lebih dari 1024 byte menghasilkan `413 PAYLOAD_TOO_LARGE`. Body tepat 1024 byte diterima. | QA-18 |
 
 ## US-07 Membatasi tebakan kode
 

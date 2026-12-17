@@ -29,6 +29,9 @@ eksplorasi manual yang lebih panjang (lihat bagian *Belum dicakup*).
 
 ## Temuan
 
+Kolom *Langkah dan bukti* menggambarkan perilaku pada commit `8f9aed1`, yaitu saat sesi
+berlangsung. Kolom *Status* menunjukkan perbaikan sesudahnya.
+
 Tingkat keparahan: **Tinggi** (risiko pada tujuan utama aplikasi), **Sedang**
 (perilaku API yang menyimpang dari praktik umum atau berisiko operasional),
 **Rendah** (kenyamanan, pesan, atau konsistensi).
@@ -36,9 +39,9 @@ Tingkat keparahan: **Tinggi** (risiko pada tujuan utama aplikasi), **Sedang**
 | ID | Keparahan | Temuan | Langkah dan bukti | Status |
 | --- | --- | --- | --- | --- |
 | EXP-01 | Tinggi | Tidak ada batas percobaan kode. Kode enam digit hanya punya satu juta kemungkinan, jadi bisa ditebak dengan brute force. | Kirim 500 kode salah berurutan ke permintaan yang sama: semuanya `422`. Lalu kirim kode benar: `200`, permintaan disetujui. | Diperbaiki: QA-15 |
-| EXP-02 | Sedang | `Content-Type` tidak diperiksa. | `POST /api/requests` dengan `text/plain` dan tanpa header sama sekali: keduanya `201`. Body bentuk form (`title=D&fixture=standard`) menghasilkan `400 INVALID_JSON`, bukan `415`. | Terbuka |
-| EXP-03 | Sedang | Tidak ada batas ukuran body. Server membaca seluruh body ke memori sebelum memvalidasi. | Body 50 MB berisi judul panjang: respons `400` baru muncul setelah body dibaca dan di-parse. Setelah itu memori proses server (RSS) mencapai sekitar 270 MB. | Terbuka |
-| EXP-04 | Rendah | Metode HTTP yang salah menghasilkan `404 NOT_FOUND` dengan pesan "Request not found.", bukan `405` dengan header `Allow`. | `DELETE /api/requests/1`, `PUT /api/requests/1`, `GET /api/requests/1/approve`, `POST /` dan `HEAD /` semuanya `404`. | Terbuka |
+| EXP-02 | Sedang | `Content-Type` tidak diperiksa. | `POST /api/requests` dengan `text/plain` dan tanpa header sama sekali: keduanya `201`. Body bentuk form (`title=D&fixture=standard`) menghasilkan `400 INVALID_JSON`, bukan `415`. | Diperbaiki: QA-17 |
+| EXP-03 | Sedang | Tidak ada batas ukuran body. Server membaca seluruh body ke memori sebelum memvalidasi. | Body 50 MB berisi judul panjang: respons `400` baru muncul setelah body dibaca dan di-parse. Setelah itu memori proses server (RSS) mencapai sekitar 270 MB. | Diperbaiki: QA-18 |
+| EXP-04 | Rendah | Metode HTTP yang salah menghasilkan `404 NOT_FOUND` dengan pesan "Request not found.", bukan `405` dengan header `Allow`. | `DELETE /api/requests/1`, `PUT /api/requests/1`, `GET /api/requests/1/approve`, `POST /` dan `HEAD /` semuanya `404`. | Diperbaiki: QA-16 |
 | EXP-05 | Rendah | Panjang judul dihitung dalam unit UTF-16, bukan karakter yang terlihat. Pesan "80 characters" menyesatkan untuk emoji. | Judul 41 emoji ditolak (`400` di API, pesan batas 80 karakter di UI). Judul 40 emoji diterima. | Terbuka |
 | EXP-06 | Rendah | UI memangkas spasi pada judul tetapi tidak pada kode. Kode yang ditempel dengan spasi ditolak. | Isi `" 123456"` atau `"123456 "`: UI menampilkan "Enter exactly six digits (0-9)." Judul `"   spaced   "` tersimpan sebagai `spaced`. | Terbuka |
 | EXP-07 | Rendah | Satu sumber daya punya lebih dari satu URL. | `GET /api/requests/001` mengembalikan permintaan 1. `GET /api/requests/1/` (garis miring di akhir) menghasilkan `404`. | Terbuka |
@@ -69,7 +72,8 @@ Tingkat keparahan: **Tinggi** (risiko pada tujuan utama aplikasi), **Sedang**
 
 ## Tindak lanjut
 
-EXP-01 sampai EXP-04 diubah menjadi skenario terstruktur (QA-15 sampai QA-18) supaya
-tidak bergantung pada sesi ini lagi, lalu diperbaiki dan diuji ulang. EXP-05 sampai EXP-09
+EXP-01 sampai EXP-04 diubah menjadi skenario terstruktur supaya tidak bergantung pada
+sesi ini lagi, lalu diperbaiki dan diuji ulang: EXP-01 menjadi QA-15, EXP-04 menjadi
+QA-16, EXP-02 menjadi QA-17, dan EXP-03 menjadi QA-18. EXP-05 sampai EXP-09
 adalah keputusan produk atau perbaikan kecil. Semuanya dicatat di sini dan sengaja tidak
 diubah dalam sesi ini.

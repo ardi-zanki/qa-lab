@@ -9,6 +9,7 @@ const databasePath = process.env.APPROVAL_DB ?? 'var/approval.sqlite';
 const legacyMode = process.env.APPROVAL_LEGACY_BUG === '1';
 const maxFailedAttempts = 3;
 const lockMilliseconds = Number(process.env.APPROVAL_LOCK_MS ?? 60_000);
+const maxBodyBytes = 1024;
 
 if (databasePath !== ':memory:') {
   mkdirSync(dirname(databasePath), { recursive: true });
@@ -79,15 +80,33 @@ function sendJson(response, status, data) {
   response.end(JSON.stringify(data));
 }
 
+class HttpError extends Error {
+  constructor(status, code, message, headers = {}) {
+    super(message);
+    Object.assign(this, { status, code, headers });
+  }
+}
+
 function sendError(response, status, code, message, headers = {}) {
   response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...headers });
   response.end(JSON.stringify({ error: { code, message } }));
 }
 
 async function readJson(request) {
+  const mediaType = (request.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
+  if (mediaType !== 'application/json') {
+    throw new HttpError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Send the body as application/json.');
+  }
+
   const chunks = [];
+  let size = 0;
   for await (const chunk of request) {
-    chunks.push(chunk);
+    size += chunk.length;
+    // Keep reading an oversized body without storing it, so memory stays bounded.
+    if (size <= maxBodyBytes) chunks.push(chunk);
+  }
+  if (size > maxBodyBytes) {
+    throw new HttpError(413, 'PAYLOAD_TOO_LARGE', `The request body must be at most ${maxBodyBytes} bytes.`);
   }
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
@@ -95,6 +114,18 @@ async function readJson(request) {
 async function handle(request, response) {
   const { pathname } = new URL(request.url, `http://${host}`);
   const asset = assets.get(pathname);
+
+  const route = pathname.match(/^\/api\/requests\/(\d+)(\/approve)?$/);
+  const allowedMethod = asset ? 'GET'
+    : pathname === '/api/requests' ? 'POST'
+      : route ? (route[2] ? 'POST' : 'GET')
+        : null;
+  if (allowedMethod && request.method !== allowedMethod) {
+    return sendError(response, 405, 'METHOD_NOT_ALLOWED', `Use ${allowedMethod} for this route.`, {
+      Allow: allowedMethod,
+    });
+  }
+
   if (request.method === 'GET' && asset) {
     const needsCharset = asset.type.startsWith('text/') || asset.type === 'image/svg+xml';
     response.writeHead(200, {
@@ -114,15 +145,14 @@ async function handle(request, response) {
     return sendJson(response, 201, findRequest.get(id));
   }
 
-  const match = pathname.match(/^\/api\/requests\/(\d+)(\/approve)?$/);
-  if (match) {
-    const id = Number(match[1]);
-    if (request.method === 'GET' && !match[2]) {
+  if (route) {
+    const id = Number(route[1]);
+    if (request.method === 'GET' && !route[2]) {
       const record = findRequest.get(id);
       if (record) return sendJson(response, 200, record);
     }
 
-    if (request.method === 'POST' && match[2]) {
+    if (request.method === 'POST' && route[2]) {
       const { code } = (await readJson(request)) ?? {};
       if (typeof code !== 'string' || code.length !== 6 || !/^[0-9]{6}$/.test(code)) {
         return sendError(response, 400, 'INVALID_CODE_FORMAT', 'Enter a six-digit code.');
@@ -170,6 +200,9 @@ createServer(async (request, response) => {
   try {
     await handle(request, response);
   } catch (error) {
+    if (error instanceof HttpError) {
+      return sendError(response, error.status, error.code, error.message, error.headers);
+    }
     if (error instanceof SyntaxError) {
       return sendError(response, 400, 'INVALID_JSON', 'Send a valid JSON body.');
     }

@@ -22,6 +22,9 @@ kasus retry dan replay yang memang memakai record yang sama.
 | QA-13 | Batas nilai | Buat permintaan dengan judul 1 karakter dan 80 karakter. Coba judul kosong, hanya spasi, dan 81 karakter, lewat API dan UI. | Judul 1 dan 80 karakter menghasilkan `201`. Judul kosong, hanya spasi, atau 81 karakter menghasilkan `400 INVALID_REQUEST` di API, dan UI menahan pengiriman tanpa request API. |
 | QA-14 | Konkurensi | Kirim dua persetujuan valid bersamaan ke permintaan yang sama, lewat API dan dua tab browser. | Tepat satu respons `200` dan satu `409 ALREADY_APPROVED`. Kedua tab menampilkan waktu persetujuan yang sama. |
 | QA-15 | Batas percobaan | Kirim tiga kode salah (`999999`), lalu kode yang benar, pada permintaan yang sama. Tunggu masa kunci berakhir lalu kirim kode benar lagi. Ulangi dengan kode berformat salah, permintaan lain, dan permintaan yang sudah disetujui. | Kode salah pertama sampai ketiga `422`. Kiriman berikutnya, termasuk kode benar, `429 TOO_MANY_ATTEMPTS` dengan `Retry-After` dan status tetap `pending`. UI menampilkan pesan kunci dan `Last attempt: Failed`. Setelah kunci berakhir kode benar menghasilkan `200`. Kode berformat salah tidak dihitung, permintaan lain tidak terkunci, dan permintaan yang sudah disetujui tetap `409`. |
+| QA-16 | Kontrak API | Kirim `DELETE`, `PUT`, `PATCH`, atau `POST` ke `/api/requests/:id`, `GET` atau `DELETE` ke `/approve`, `GET` atau `DELETE` ke `/api/requests`, `POST` dan `HEAD` ke `/`. | Semuanya `405 METHOD_NOT_ALLOWED` dengan header `Allow` yang benar. Data permintaan tidak berubah. |
+| QA-17 | Kontrak API | Kirim body JSON yang valid dengan `Content-Type` `text/plain`, form-urlencoded, `octet-stream`, `text/json`, dan `application/jsonx`, ke create dan approve. Kirim juga `Application/JSON; charset=utf-8`. | Tipe lain menghasilkan `415 UNSUPPORTED_MEDIA_TYPE` dan tidak mengubah data. Tipe JSON dengan parameter `charset` diterima. |
+| QA-18 | Batas nilai | Kirim body tepat 1024 byte, 1025 byte, dan 1 MiB ke create, serta body lebih dari 1024 byte ke approve. | 1024 byte diterima (`201`). Lebih dari itu `413 PAYLOAD_TOO_LARGE` dan tidak mengubah data. Server tetap melayani request berikutnya. |
 
 QA-01 dan QA-03 membuktikan alur utama dan pemulihan di browser. QA-02 dan
 QA-04 membedakan kode yang salah dari format yang salah. QA-05 membuktikan
@@ -34,7 +37,9 @@ respons untuk input JSON, fixture, ID, dan rute API yang tidak valid.
 QA-13 menguji batas panjang judul di kedua sisi batas. QA-14 memastikan hanya satu
 persetujuan yang menang ketika dua permintaan datang bersamaan. QA-15 memastikan
 kode enam digit tidak bisa ditebak tanpa batas, dan bahwa kunci tidak bocor ke
-permintaan lain maupun menghitung kesalahan format. Tes memakai masa kunci
+permintaan lain maupun menghitung kesalahan format. QA-16 sampai QA-18 berasal dari
+temuan [EXPLORATORY-001](EXPLORATORY-001.md) dan menjaga kontrak HTTP: metode,
+tipe konten, dan ukuran body. Tes memakai masa kunci
 1,5 detik (`APPROVAL_LOCK_MS`) supaya tidak menunggu 60 detik.
 
 Setiap ID di atas dipakai sebagai awalan nama tes Playwright, misalnya

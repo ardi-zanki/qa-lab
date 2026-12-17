@@ -22,10 +22,10 @@ Playwright Test, Postman, GitHub Actions.
 | Skill | Evidence |
 | --- | --- |
 | Requirements analysis | [User stories with acceptance criteria](docs/REQUIREMENTS.md), each criterion mapped to a test scenario |
-| Risk-based test design | [Test plan](docs/TEST-PLAN.md) with 15 scenarios (normal, negative, recovery, edge, replay, multi-tab, layout, boundaries, concurrency, attempt limit) and a [traceability matrix](docs/TRACEABILITY.md) linking each `QA-xx` ID to its automated tests |
+| Risk-based test design | [Test plan](docs/TEST-PLAN.md) with 18 scenarios (normal, negative, recovery, edge, replay, multi-tab, layout, boundaries, concurrency, attempt limit, HTTP contract) and a [traceability matrix](docs/TRACEABILITY.md) linking each `QA-xx` ID to its automated tests |
 | API testing | [API contract](docs/API.md), Playwright API tests, and a [Postman collection](postman/Document-Approval-QA.postman_collection.json) with assertions on status, error codes, and persisted state |
 | UI automation | Playwright browser tests for the approval flow, form validation, two-tab conflicts, and a 390 px layout |
-| Exploratory testing | [Session note EXPLORATORY-001](docs/EXPLORATORY-001.md): charter, timing, and nine findings with severity, including a missing attempt limit on the approval code that is now fixed and covered by QA-15 |
+| Exploratory testing | [Session note EXPLORATORY-001](docs/EXPLORATORY-001.md): charter, timing, and nine findings with severity, including a missing attempt limit on the approval code that is now fixed and covered by QA-15, plus three API-contract findings fixed under QA-16 to QA-18 |
 | Defect investigation | [BUG-001](docs/BUG-001.md): a leading-zero code is rejected. The write-up uses a Playwright trace to separate a UI problem from a server problem |
 | CI | GitHub Actions runs the Playwright suite and the Postman collection (via Newman) on every push |
 

@@ -4,6 +4,12 @@ Aplikasi berjalan di localhost dan menggunakan data fiktif. Kode persetujuan
 merupakan fixture tetap untuk pengujian. Lab ini memodelkan aturan bisnis; aplikasi
 tidak menyediakan verifikasi identitas atau autentikasi produksi.
 
+Metode yang diizinkan: `POST /api/requests`, `GET /api/requests/:id`, dan
+`POST /api/requests/:id/approve`. Aset halaman hanya menerima `GET`. Body
+permintaan `POST` harus berupa JSON dengan `Content-Type: application/json` dan
+berukuran paling banyak 1024 byte. Pemeriksaan `Content-Type` dan ukuran
+dilakukan sebelum JSON dibaca.
+
 Semua respons API menggunakan JSON. Bentuk respons kesalahan:
 `{"error":{"code":"ERROR_CODE","message":"Pesan yang mudah dipahami."}}`.
 
@@ -26,7 +32,10 @@ Respons permintaan berisi `id` (integer), `title`, `fixture`, `status`
 | 400 | `INVALID_REQUEST` | Judul atau fixture tidak valid |
 | 400 | `INVALID_CODE_FORMAT` | Kode tidak ada, bertipe angka, atau tidak memenuhi aturan enam digit |
 | 404 | `NOT_FOUND` | Permintaan atau rute tidak ditemukan |
+| 405 | `METHOD_NOT_ALLOWED` | Metode HTTP tidak sesuai dengan rute. Header `Allow` berisi metode yang diizinkan. |
 | 409 | `ALREADY_APPROVED` | Kode dengan format valid dikirim untuk permintaan yang sudah disetujui |
+| 413 | `PAYLOAD_TOO_LARGE` | Body permintaan lebih dari 1024 byte |
+| 415 | `UNSUPPORTED_MEDIA_TYPE` | `Content-Type` bukan `application/json` (parameter seperti `charset` diperbolehkan) |
 | 422 | `INCORRECT_CODE` | Kode berformat valid tidak cocok dengan permintaan yang masih pending |
 | 429 | `TOO_MANY_ATTEMPTS` | Permintaan terkunci setelah tiga kode salah berturut-turut. Respons membawa header `Retry-After` (detik). |
 
