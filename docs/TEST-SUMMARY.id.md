@@ -29,7 +29,8 @@ EXP-09) yang sengaja tidak diperbaiki, lihat bagian *Defect dan temuan*.
 | Playwright UI (Chromium) | `npm test` | 9 | 9 | 0 | bagian dari run di bawah |
 | **Playwright total, mode fixed** | `npm test` | **25** | **25** | **0** | 6,3 detik |
 | Postman (Newman) | `npm run test:postman` | 11 request, 22 assertion | 22 | 0 | 0,16 detik |
-| Playwright, mode legacy | `npm run test:bug` | 25 | 23 | 2 (diharapkan) | 6,4 detik |
+| Playwright, mode legacy, hanya reproduksi | `npm run test:bug` | 2 (hanya `@leading-zero`) | 0 | 2 (diharapkan) | 1,5 detik |
+| Playwright, mode legacy, suite penuh | `npx playwright test --config playwright.legacy.config.ts` | 25 | 23 | 2 (diharapkan) | 6,4 detik |
 | Pemeriksaan tipe (TypeScript) | `npm run typecheck` | Spec dan config | tanpa error | 0 | 0,5 detik |
 | Konsistensi dokumen | `npm run check:trace` | 18 skenario | 18 | 0 | kurang dari 1 detik |
 
@@ -37,8 +38,10 @@ EXP-09) yang sengaja tidak diperbaiki, lihat bagian *Defect dan temuan*.
   (`--repeat-each 2`, tiga kali) setelah fitur batas percobaan ditambahkan dan tetap
   stabil. Spec dan config kemudian dikonversi ke TypeScript, dan suite dijalankan ulang untuk
   laporan ini dengan hasil yang sama.
-- Dua kegagalan di mode legacy adalah dua tes `@leading-zero` (QA-05, API dan UI). Itu hasil
-  yang diharapkan: tes tersebut mereproduksi BUG-001 dan lulus pada mode fixed.
+- Tes yang sama (25) dijalankan pada kedua mode aplikasi. Dua kegagalan di mode legacy adalah
+  dua tes `@leading-zero` (QA-05, API dan UI). Itu hasil yang diharapkan: tes tersebut
+  mereproduksi BUG-001 dan lulus pada mode fixed. `npm run test:bug` hanya menjalankan dua tes
+  itu. Run suite penuh menunjukkan 23 tes lainnya tidak terpengaruh cacat yang ditanam.
 
 ## Cakupan terhadap kebutuhan
 
@@ -102,5 +105,6 @@ npx playwright install chromium
 npm run check:trace
 npm test
 npm run test:postman
-npm run test:bug     # dua kegagalan @leading-zero diharapkan
+npm run test:bug     # dua tes @leading-zero di mode legacy: keduanya gagal, sesuai harapan
+npx playwright test --config playwright.legacy.config.ts   # suite penuh di mode legacy: 23 lulus, 2 gagal
 ```

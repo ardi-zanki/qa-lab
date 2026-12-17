@@ -29,15 +29,18 @@ purpose; see *Defects and findings*.
 | Playwright UI (Chromium) | `npm test` | 9 | 9 | 0 | part of the run below |
 | **Playwright total, fixed mode** | `npm test` | **25** | **25** | **0** | 6.3 s |
 | Postman (Newman) | `npm run test:postman` | 11 requests, 22 assertions | 22 | 0 | 0.16 s |
-| Playwright, legacy mode | `npm run test:bug` | 25 | 23 | 2 (expected) | 6.4 s |
+| Playwright, legacy mode, reproduction only | `npm run test:bug` | 2 (`@leading-zero` only) | 0 | 2 (expected) | 1.5 s |
+| Playwright, legacy mode, full suite | `npx playwright test --config playwright.legacy.config.ts` | 25 | 23 | 2 (expected) | 6.4 s |
 | Type check (TypeScript) | `npm run typecheck` | Specs and configs | no errors | 0 | 0.5 s |
 | Document consistency | `npm run check:trace` | 18 scenarios | 18 | 0 | under 1 s |
 
 - No test is flaky or skipped. After the attempt limit was added, the whole Playwright suite
   was run repeatedly (`--repeat-each 2`, three times) and stayed stable. The specs and configs
   were later converted to TypeScript, and the suite was rerun for this report with the same results.
-- The two failures in legacy mode are the two `@leading-zero` tests (QA-05, API and UI). This
-  is the expected result: those tests reproduce BUG-001 and pass in fixed mode.
+- The same 25 tests run against both app modes. The two failures in legacy mode are the two
+  `@leading-zero` tests (QA-05, API and UI). This is the expected result: those tests reproduce
+  BUG-001 and pass in fixed mode. `npm run test:bug` runs only those two tests. The full-suite
+  run shows that the other 23 tests are unaffected by the seeded defect.
 
 ## Coverage against requirements
 
@@ -99,5 +102,6 @@ npx playwright install chromium
 npm run check:trace
 npm test
 npm run test:postman
-npm run test:bug     # two @leading-zero failures are expected
+npm run test:bug     # the two @leading-zero tests in legacy mode: both fail, as expected
+npx playwright test --config playwright.legacy.config.ts   # full suite in legacy mode: 23 pass, 2 fail
 ```
