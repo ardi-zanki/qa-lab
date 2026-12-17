@@ -70,7 +70,7 @@ have a direct API test, and eleven have a UI test.
 | EXP-09 | Low | Invalid `?request=` values are handled inconsistently | Open |
 
 Details for EXP-01 to EXP-09 are in [EXPLORATORY-001](EXPLORATORY-001.md) and for BUG-001 in
-the [bug report](BUG-001.md). Both documents are in Indonesian.
+the [bug report](BUG-001.md).
 
 ## Risks and limitations
 

@@ -79,8 +79,8 @@ and uploads a JUnit report.
 | `docs/` | Requirements (user stories and acceptance criteria), test plan, traceability matrix, exploratory session note, test summary report, API contract, bug report, screenshots |
 | `.github/workflows/qa.yml` | CI pipeline |
 
-Most documents in `docs/` are written in Indonesian. The test summary report is also
-available in English. The application, test code, and test names are in English.
+Every document in `docs/` is available in English and in Indonesian (`*.id.md`). The
+application, test code, and test names are in English.
 
 ## License
 

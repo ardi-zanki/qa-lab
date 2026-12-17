@@ -1,37 +1,39 @@
-# Matriks traceability
+# Traceability matrix
 
-Matriks ini menghubungkan kebutuhan di [spesifikasi](REQUIREMENTS.md), skenario di
-[rencana pengujian](TEST-PLAN.md),
-dan tes otomatis yang memeriksanya. ID skenario (`QA-xx`) dipakai sebagai
-awalan nama tes Playwright, jadi `npx playwright test --grep "QA-05"` menjalankan
-semua tes untuk skenario itu.
+**English** | [Bahasa Indonesia](TRACEABILITY.id.md)
 
-`npm run check:trace` memeriksa bahwa matriks ini tetap sinkron: setiap ID di
-rencana pengujian punya minimal satu tes Playwright, satu baris di tabel ini, dan
-satu rujukan dari spesifikasi kebutuhan. Tidak boleh ada tes atau rujukan dengan
-ID yang tidak ada di rencana. CI menjalankan
-pemeriksaan itu sebelum tes.
+This matrix links the requirements in the [specification](REQUIREMENTS.md), the scenarios
+in the [test plan](TEST-PLAN.md), and the automated tests that check them. The scenario
+ID (`QA-xx`) is used as a prefix of the Playwright test name, so
+`npx playwright test --grep "QA-05"` runs all the tests for that scenario.
 
-| ID | Skenario | Tes API (`tests/approval.api.spec.js`) | Tes UI (`tests/approval.web.spec.js`) | Postman |
+`npm run check:trace` checks that this matrix stays in sync: every ID in the test plan
+has at least one Playwright test, one row in this table, and one reference from the
+requirements specification. No test or reference may use an ID that is not in the plan.
+It also checks that the English and Indonesian versions of each document mention the same
+IDs. CI runs that check before the tests.
+
+| ID | Scenario | API test (`tests/approval.api.spec.js`) | UI test (`tests/approval.web.spec.js`) | Postman |
 | --- | --- | --- | --- | --- |
-| QA-01 | Alur normal: kode valid menyetujui permintaan | valid code approves a request and persists the timestamp | approves a request and shows the saved state after reload | Approve with the correct standard code |
-| QA-02 | Kode salah ditolak, status tetap pending | rejects a wrong six-digit code without changing the request | shows an error for a wrong code and lets the user retry | Reject incorrect code |
-| QA-03 | Pemulihan setelah kode salah | | shows an error for a wrong code and lets the user retry | |
-| QA-04 | Format kode salah ditolak | rejects truncated and numeric codes | | Reject a numeric code |
-| QA-05 | Kode berawalan nol diterima | a leading zero remains part of a valid approval code | approves a document whose code starts with zero | Accept a valid code with a leading zero |
-| QA-06 | Persetujuan ulang tidak menimpa data | duplicate approval preserves the original timestamp | | Reject duplicate approval |
-| QA-07 | Dua tab: tab yang basi menyinkronkan diri | | refreshes a stale approval in a second tab without changing the timestamp; synchronizes two tabs after simultaneous approval attempts | |
-| QA-08 | Judul 80 karakter pada layar 390 px | | validates an overlong title and wraps an 80-character title on a narrow screen | |
-| QA-09 | Validasi judul di UI | | validates an overlong title and wraps an 80-character title on a narrow screen | |
-| QA-10 | Validasi kode di UI | | shows an error for a wrong code and lets the user retry | |
-| QA-11 | JSON rusak dan fixture tidak didukung | rejects malformed JSON and unsupported fixtures | | |
-| QA-12 | ID dan rute tidak dikenal | returns not found for unknown requests and routes | | |
-| QA-13 | Batas panjang judul | accepts titles at the minimum and maximum lengths; rejects empty, whitespace-only, and overlong titles | blocks an empty title in the form; creates a request with a one-character title | |
-| QA-14 | Dua persetujuan bersamaan | allows only one of two simultaneous approvals | synchronizes two tabs after simultaneous approval attempts | |
-| QA-15 | Batas percobaan dan kunci 429 | locks a request after three wrong codes and unlocks it after the lock period; counts only wrong codes of valid format, and only for the same request; an already approved request reports 409, not 429 | shows a lock message after three wrong codes and recovers when the lock ends | |
-| QA-16 | Metode HTTP tidak sesuai (405) | answers 405 with an Allow header when the method does not match the route | | |
-| QA-17 | Content-Type selain JSON (415) | accepts only application/json request bodies | | |
-| QA-18 | Body lebih dari 1024 byte (413) | rejects request bodies larger than 1024 bytes | | |
+| QA-01 | Normal flow: a valid code approves the request | valid code approves a request and persists the timestamp | approves a request and shows the saved state after reload | Approve with the correct standard code |
+| QA-02 | A wrong code is rejected, status stays pending | rejects a wrong six-digit code without changing the request | shows an error for a wrong code and lets the user retry | Reject incorrect code |
+| QA-03 | Recovery after a wrong code | | shows an error for a wrong code and lets the user retry | |
+| QA-04 | A wrong code format is rejected | rejects truncated and numeric codes | | Reject a numeric code |
+| QA-05 | A code with a leading zero is accepted | a leading zero remains part of a valid approval code | approves a document whose code starts with zero | Accept a valid code with a leading zero |
+| QA-06 | Sending again does not overwrite data | duplicate approval preserves the original timestamp | | Reject duplicate approval |
+| QA-07 | Two tabs: the stale tab syncs itself | | refreshes a stale approval in a second tab without changing the timestamp; synchronizes two tabs after simultaneous approval attempts | |
+| QA-08 | An 80-character title on a 390 px screen | | validates an overlong title and wraps an 80-character title on a narrow screen | |
+| QA-09 | Title validation in the UI | | validates an overlong title and wraps an 80-character title on a narrow screen | |
+| QA-10 | Code validation in the UI | | shows an error for a wrong code and lets the user retry | |
+| QA-11 | Malformed JSON and unsupported fixture | rejects malformed JSON and unsupported fixtures | | |
+| QA-12 | Unknown IDs and routes | returns not found for unknown requests and routes | | |
+| QA-13 | Title length boundaries | accepts titles at the minimum and maximum lengths; rejects empty, whitespace-only, and overlong titles | blocks an empty title in the form; creates a request with a one-character title | |
+| QA-14 | Two simultaneous approvals | allows only one of two simultaneous approvals | synchronizes two tabs after simultaneous approval attempts | |
+| QA-15 | Attempt limit and 429 lock | locks a request after three wrong codes and unlocks it after the lock period; counts only wrong codes of valid format, and only for the same request; an already approved request reports 409, not 429 | shows a lock message after three wrong codes and recovers when the lock ends | |
+| QA-16 | HTTP method does not match (405) | answers 405 with an Allow header when the method does not match the route | | |
+| QA-17 | Content-Type other than JSON (415) | accepts only application/json request bodies | | |
+| QA-18 | Body over 1024 bytes (413) | rejects request bodies larger than 1024 bytes | | |
 
-Sel kosong berarti skenario itu tidak diperiksa di lapisan tersebut. Contohnya QA-03
-sengaja hanya diuji di UI, karena yang diperiksa adalah pesan kesalahan yang hilang.
+An empty cell means the scenario is not checked at that layer. For example, QA-03 is
+deliberately tested only in the UI, because what is checked is that the error message
+disappears.

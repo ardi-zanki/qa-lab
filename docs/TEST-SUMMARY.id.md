@@ -15,7 +15,7 @@ run nyata pada tanggal dan commit di bawah, bukan dari template.
 
 ## Kesimpulan
 
-Lulus untuk tujuan lab ini. Seluruh 18 skenario di [rencana pengujian](TEST-PLAN.md)
+Lulus untuk tujuan lab ini. Seluruh 18 skenario di [rencana pengujian](TEST-PLAN.id.md)
 memiliki tes otomatis dan lulus pada mode fixed. Tidak ada defect terbuka dengan
 keparahan Tinggi atau Sedang. Tersisa lima temuan keparahan Rendah (EXP-05 sampai
 EXP-09) yang sengaja tidak diperbaiki, lihat bagian *Defect dan temuan*.
@@ -39,7 +39,7 @@ EXP-09) yang sengaja tidak diperbaiki, lihat bagian *Defect dan temuan*.
 
 ## Cakupan terhadap kebutuhan
 
-Rincian per skenario ada di [matriks traceability](TRACEABILITY.md).
+Rincian per skenario ada di [matriks traceability](TRACEABILITY.id.md).
 
 | User story | Skenario | Hasil |
 | --- | --- | --- |
@@ -70,8 +70,8 @@ langsung, dan sebelas punya tes UI.
 | EXP-08 | Rendah | Kegagalan jaringan menampilkan teks mentah browser | Terbuka |
 | EXP-09 | Rendah | Parameter `?request=` tidak valid diperlakukan tidak konsisten | Terbuka |
 
-Detail EXP-01 sampai EXP-09 ada di [EXPLORATORY-001](EXPLORATORY-001.md), dan BUG-001 di
-[laporan bug](BUG-001.md).
+Detail EXP-01 sampai EXP-09 ada di [EXPLORATORY-001](EXPLORATORY-001.id.md), dan BUG-001 di
+[laporan bug](BUG-001.id.md).
 
 ## Risiko dan keterbatasan
 

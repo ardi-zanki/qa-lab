@@ -1,51 +1,52 @@
-# Rencana pengujian persetujuan dokumen
+# Document approval test plan
 
-Risiko utama adalah permintaan disetujui dengan kode yang salah atau permintaan
-valid tertahan. Untuk memeriksanya, validasi respons dan status yang tersimpan
-setelah setiap hasil penting. Buat record baru untuk setiap skenario, kecuali
-kasus retry dan replay yang memang memakai record yang sama.
+**English** | [Bahasa Indonesia](TEST-PLAN.id.md)
 
-| ID | Jenis | Langkah atau input | Hasil yang diharapkan |
+The main risk is a request being approved with a wrong code, or a valid request being
+blocked. To check this, validate the response and the saved status after every
+important outcome. Create a new record for each scenario, except the retry and replay
+cases, which deliberately use the same record.
+
+| ID | Type | Steps or input | Expected result |
 | --- | --- | --- | --- |
-| QA-01 | Normal | Buat fixture standard dan kirim kode `"123456"` | Create `201`, approve `200`, status `approved`, timestamp UTC terisi. Status tetap sama setelah GET atau reload. |
-| QA-02 | Negatif | Buat fixture standard dan kirim `"999999"` | `422 INCORRECT_CODE`. GET tetap `pending` dengan `approvedAt: null`. UI menampilkan pesan kesalahan dan `Last attempt: Failed`. |
-| QA-03 | Pemulihan | Setelah QA-02, kirim `"123456"` pada record yang sama | `200`, status berubah menjadi `approved`, pesan kesalahan hilang dari UI. |
-| QA-04 | Negatif | Kirim kode numerik `42731` atau teks lima digit `"42731"` ke fixture leading-zero | `400 INVALID_CODE_FORMAT`. Status dan timestamp tetap sama. |
-| QA-05 | Edge case | Kirim teks `"042731"` ke fixture leading-zero | `200`, status `approved`. Uji yang sama menemukan `422` di mode legacy. |
-| QA-06 | Replay | Setelah QA-01, ulangi pengiriman kode yang sama | `409 ALREADY_APPROVED`. Timestamp persetujuan asli tetap sama. |
-| QA-07 | Dua tab | Buka permintaan pending di dua tab. Setujui di tab pertama, lalu kirim kode valid dari tab kedua. | API menolak persetujuan ulang dengan `409 ALREADY_APPROVED`. Tab kedua mengambil ulang status, menampilkan `Approved` dan timestamp asli, lalu menyembunyikan formulir persetujuan. |
-| QA-08 | Layout | Pada viewport 390 px, buat permintaan dengan judul 80 karakter tanpa spasi. | Judul membungkus dan halaman dapat dibaca tanpa scroll horizontal. |
-| QA-09 | Validasi UI | Ketik judul 81 karakter lalu tekan Create request. | Peringatan baru muncul setelah submit, seluruh teks tetap di input, tidak ada request API, dan batas 80 karakter dijelaskan. |
-| QA-10 | Validasi UI | Pada permintaan pending, ketik kode 7 digit atau berisi huruf. | Tidak ada peringatan saat mengetik. Setelah submit, teks tetap utuh, peringatan format muncul, `Last attempt: Failed` terlihat, dan status dokumen tetap `Pending`. |
-| QA-11 | Kontrak API | Kirim JSON rusak pada endpoint create/approve dan fixture yang tidak didukung pada endpoint create. | JSON rusak menghasilkan `400 INVALID_JSON`; fixture tidak didukung menghasilkan `400 INVALID_REQUEST`. Tidak ada permintaan yang dibuat atau disetujui. |
-| QA-12 | Kontrak API | Ambil ID permintaan yang tidak ada dan akses rute API yang tidak dikenal. | Kedua permintaan menghasilkan `404 NOT_FOUND`. |
-| QA-13 | Batas nilai | Buat permintaan dengan judul 1 karakter dan 80 karakter. Coba judul kosong, hanya spasi, dan 81 karakter, lewat API dan UI. | Judul 1 dan 80 karakter menghasilkan `201`. Judul kosong, hanya spasi, atau 81 karakter menghasilkan `400 INVALID_REQUEST` di API, dan UI menahan pengiriman tanpa request API. |
-| QA-14 | Konkurensi | Kirim dua persetujuan valid bersamaan ke permintaan yang sama, lewat API dan dua tab browser. | Tepat satu respons `200` dan satu `409 ALREADY_APPROVED`. Kedua tab menampilkan waktu persetujuan yang sama. |
-| QA-15 | Batas percobaan | Kirim tiga kode salah (`999999`), lalu kode yang benar, pada permintaan yang sama. Tunggu masa kunci berakhir lalu kirim kode benar lagi. Ulangi dengan kode berformat salah, permintaan lain, dan permintaan yang sudah disetujui. | Kode salah pertama sampai ketiga `422`. Kiriman berikutnya, termasuk kode benar, `429 TOO_MANY_ATTEMPTS` dengan `Retry-After` dan status tetap `pending`. UI menampilkan pesan kunci dan `Last attempt: Failed`. Setelah kunci berakhir kode benar menghasilkan `200`. Kode berformat salah tidak dihitung, permintaan lain tidak terkunci, dan permintaan yang sudah disetujui tetap `409`. |
-| QA-16 | Kontrak API | Kirim `DELETE`, `PUT`, `PATCH`, atau `POST` ke `/api/requests/:id`, `GET` atau `DELETE` ke `/approve`, `GET` atau `DELETE` ke `/api/requests`, `POST` dan `HEAD` ke `/`. | Semuanya `405 METHOD_NOT_ALLOWED` dengan header `Allow` yang benar. Data permintaan tidak berubah. |
-| QA-17 | Kontrak API | Kirim body JSON yang valid dengan `Content-Type` `text/plain`, form-urlencoded, `octet-stream`, `text/json`, dan `application/jsonx`, ke create dan approve. Kirim juga `Application/JSON; charset=utf-8`. | Tipe lain menghasilkan `415 UNSUPPORTED_MEDIA_TYPE` dan tidak mengubah data. Tipe JSON dengan parameter `charset` diterima. |
-| QA-18 | Batas nilai | Kirim body tepat 1024 byte, 1025 byte, dan 1 MiB ke create, serta body lebih dari 1024 byte ke approve. | 1024 byte diterima (`201`). Lebih dari itu `413 PAYLOAD_TOO_LARGE` dan tidak mengubah data. Server tetap melayani request berikutnya. |
+| QA-01 | Normal | Create a standard fixture and send the code `"123456"` | Create `201`, approve `200`, status `approved`, UTC timestamp filled in. The status stays the same after a GET or reload. |
+| QA-02 | Negative | Create a standard fixture and send `"999999"` | `422 INCORRECT_CODE`. GET still shows `pending` with `approvedAt: null`. The UI shows an error message and `Last attempt: Failed`. |
+| QA-03 | Recovery | After QA-02, send `"123456"` on the same record | `200`, the status changes to `approved`, and the error message disappears from the UI. |
+| QA-04 | Negative | Send the numeric code `42731` or the five-digit text `"42731"` to the leading-zero fixture | `400 INVALID_CODE_FORMAT`. The status and timestamp stay the same. |
+| QA-05 | Edge case | Send the text `"042731"` to the leading-zero fixture | `200`, status `approved`. The same check finds `422` in legacy mode. |
+| QA-06 | Replay | After QA-01, send the same code again | `409 ALREADY_APPROVED`. The original approval timestamp stays the same. |
+| QA-07 | Two tabs | Open a pending request in two tabs. Approve it in the first tab, then submit a valid code from the second tab. | The API rejects the repeated approval with `409 ALREADY_APPROVED`. The second tab fetches the status again, shows `Approved` and the original timestamp, then hides the approval form. |
+| QA-08 | Layout | At a 390 px viewport, create a request with an 80-character title without spaces. | The title wraps and the page is readable without horizontal scrolling. |
+| QA-09 | UI validation | Type an 81-character title, then press Create request. | The warning appears only after submit, all the text stays in the input, no API request is sent, and the 80-character limit is explained. |
+| QA-10 | UI validation | On a pending request, type a 7-digit code or one that contains letters. | No warning while typing. After submit, the text stays intact, the format warning appears, `Last attempt: Failed` is visible, and the document status stays `Pending`. |
+| QA-11 | API contract | Send malformed JSON to the create and approve endpoints, and an unsupported fixture to the create endpoint. | Malformed JSON returns `400 INVALID_JSON`; an unsupported fixture returns `400 INVALID_REQUEST`. No request is created or approved. |
+| QA-12 | API contract | Fetch a request ID that does not exist and access an unknown API route. | Both requests return `404 NOT_FOUND`. |
+| QA-13 | Boundary | Create requests with a 1-character and an 80-character title. Try an empty title, a whitespace-only title, and an 81-character title, through the API and the UI. | Titles of 1 and 80 characters return `201`. An empty, whitespace-only, or 81-character title returns `400 INVALID_REQUEST` in the API, and the UI blocks submission without an API request. |
+| QA-14 | Concurrency | Send two valid approvals at the same time to the same request, through the API and through two browser tabs. | Exactly one `200` response and one `409 ALREADY_APPROVED`. Both tabs show the same approval time. |
+| QA-15 | Attempt limit | Send three wrong codes (`999999`), then the correct code, on the same request. Wait for the lock to end, then send the correct code again. Repeat with codes in a wrong format, another request, and an already approved request. | The first to third wrong codes return `422`. The next submission, including the correct code, returns `429 TOO_MANY_ATTEMPTS` with `Retry-After` and the status stays `pending`. The UI shows the lock message and `Last attempt: Failed`. After the lock ends the correct code returns `200`. Codes in a wrong format are not counted, other requests are not locked, and an already approved request still returns `409`. |
+| QA-16 | API contract | Send `DELETE`, `PUT`, `PATCH`, or `POST` to `/api/requests/:id`, `GET` or `DELETE` to `/approve`, `GET` or `DELETE` to `/api/requests`, and `POST` and `HEAD` to `/`. | All return `405 METHOD_NOT_ALLOWED` with the correct `Allow` header. The request data does not change. |
+| QA-17 | API contract | Send a valid JSON body with `Content-Type` `text/plain`, form-urlencoded, `octet-stream`, `text/json`, and `application/jsonx`, to create and approve. Also send `Application/JSON; charset=utf-8`. | The other types return `415 UNSUPPORTED_MEDIA_TYPE` and change no data. The JSON type with a `charset` parameter is accepted. |
+| QA-18 | Boundary | Send a body of exactly 1024 bytes, 1025 bytes, and 1 MiB to create, and a body over 1024 bytes to approve. | 1024 bytes is accepted (`201`). Anything larger returns `413 PAYLOAD_TOO_LARGE` and changes no data. The server keeps serving later requests. |
 
-QA-01 dan QA-03 membuktikan alur utama dan pemulihan di browser. QA-02 dan
-QA-04 membedakan kode yang salah dari format yang salah. QA-05 membuktikan
-bahwa nol adalah bagian dari identitas kode. QA-06 memastikan pengiriman ulang
-tidak menimpa data persetujuan. QA-07 memeriksa pemulihan UI setelah konflik.
-QA-08 melindungi layout ketika judul memenuhi panjang maksimum. QA-09 dan
-QA-10 memeriksa kapan peringatan muncul, nilai yang dipertahankan, dan pemisahan
-status dokumen dari hasil percobaan persetujuan. QA-11 dan QA-12 memeriksa
-respons untuk input JSON, fixture, ID, dan rute API yang tidak valid.
-QA-13 menguji batas panjang judul di kedua sisi batas. QA-14 memastikan hanya satu
-persetujuan yang menang ketika dua permintaan datang bersamaan. QA-15 memastikan
-kode enam digit tidak bisa ditebak tanpa batas, dan bahwa kunci tidak bocor ke
-permintaan lain maupun menghitung kesalahan format. QA-16 sampai QA-18 berasal dari
-temuan [EXPLORATORY-001](EXPLORATORY-001.md) dan menjaga kontrak HTTP: metode,
-tipe konten, dan ukuran body. Tes memakai masa kunci
-1,5 detik (`APPROVAL_LOCK_MS`) supaya tidak menunggu 60 detik.
+QA-01 and QA-03 prove the main flow and recovery in the browser. QA-02 and QA-04
+separate a wrong code from a wrong format. QA-05 proves that the zero is part of the
+identity of the code. QA-06 makes sure that sending again does not overwrite the
+approval data. QA-07 checks UI recovery after a conflict. QA-08 protects the layout when
+the title reaches the maximum length. QA-09 and QA-10 check when warnings appear, which
+values are kept, and how the document status is separated from the result of an approval
+attempt. QA-11 and QA-12 check the responses for invalid JSON input, fixtures, IDs, and
+API routes. QA-13 tests the title length on both sides of the limit. QA-14 makes sure
+only one approval wins when two requests arrive at the same time. QA-15 makes sure the
+six-digit code cannot be guessed without limit, and that the lock does not leak to other
+requests or count format errors. QA-16 to QA-18 come from the findings of
+[EXPLORATORY-001](EXPLORATORY-001.md) and protect the HTTP contract: method, content
+type, and body size. The tests use a 1.5-second lock period (`APPROVAL_LOCK_MS`) so they
+do not have to wait 60 seconds.
 
-Setiap ID di atas dipakai sebagai awalan nama tes Playwright, misalnya
-`[QA-05]`. Pemetaan lengkap ke tes otomatis dan koleksi Postman ada di
-[matriks traceability](TRACEABILITY.md).
+Every ID above is used as a prefix of the Playwright test name, for example `[QA-05]`.
+The full mapping to automated tests and the Postman collection is in the
+[traceability matrix](TRACEABILITY.md).
 
-`Last attempt: Failed` adalah umpan balik UI untuk pengiriman terakhir yang
-ditolak. Status ini tidak mengubah status dokumen (`pending` atau `approved`)
-dan tidak disimpan sebagai riwayat setelah halaman dimuat ulang.
+`Last attempt: Failed` is UI feedback for the most recent rejected submission. It does
+not change the document status (`pending` or `approved`) and is not kept as history
+after the page is reloaded.

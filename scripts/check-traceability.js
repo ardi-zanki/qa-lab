@@ -1,5 +1,5 @@
 // Verifies that the requirements, the test plan, the Playwright test titles, and
-// the traceability matrix refer to the same set of QA-xx scenario IDs.
+// the traceability matrix (in both languages) refer to the same set of QA-xx scenario IDs.
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -39,6 +39,19 @@ for (const id of testIds) {
 }
 for (const id of matrixIds) {
   if (!planIds.has(id)) problems.push(`${id} is in TRACEABILITY.md but missing from the test plan.`);
+}
+
+// The English and Indonesian versions of each document must mention the same IDs.
+const idPattern = /\b(?:QA|EXP|US|AC|BUG)-\d+(?:\.\d+)?\b/g;
+for (const name of ['API', 'BUG-001', 'EXPLORATORY-001', 'REQUIREMENTS', 'TEST-PLAN', 'TRACEABILITY', 'TEST-SUMMARY']) {
+  const english = new Set(read(`docs/${name}.md`).match(idPattern));
+  const indonesian = new Set(read(`docs/${name}.id.md`).match(idPattern));
+  for (const id of english) {
+    if (!indonesian.has(id)) problems.push(`${id} is in docs/${name}.md but missing from docs/${name}.id.md.`);
+  }
+  for (const id of indonesian) {
+    if (!english.has(id)) problems.push(`${id} is in docs/${name}.id.md but missing from docs/${name}.md.`);
+  }
 }
 
 if (problems.length > 0 || process.exitCode) {

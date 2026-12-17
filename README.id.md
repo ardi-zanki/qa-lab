@@ -25,7 +25,7 @@ Playwright Test, Postman, dan GitHub Actions.
 
 ![Playwright Trace Viewer menampilkan request persetujuan kode 042731 dan respons HTTP 422 pada mode legacy](docs/images/leading-zero-trace.png)
 
-Lihat [laporan BUG-001](docs/BUG-001.md) dan [rencana pengujian](docs/TEST-PLAN.md) untuk langkah reproduksi dan hasil yang diharapkan.
+Lihat [laporan BUG-001](docs/BUG-001.id.md) dan [rencana pengujian](docs/TEST-PLAN.id.md) untuk langkah reproduksi dan hasil yang diharapkan.
 
 ## Menjalankan proyek
 
@@ -43,12 +43,12 @@ permintaan. Aplikasi menyimpan data demo di `var/approval.sqlite`.
 
 ### Pengujian manual dan Postman
 
-Perilaku yang diharapkan ada di [spesifikasi kebutuhan](docs/REQUIREMENTS.md).
-Hasil eksplorasi di luar skenario terstruktur ada di [catatan sesi exploratory](docs/EXPLORATORY-001.md),
+Perilaku yang diharapkan ada di [spesifikasi kebutuhan](docs/REQUIREMENTS.id.md).
+Hasil eksplorasi di luar skenario terstruktur ada di [catatan sesi exploratory](docs/EXPLORATORY-001.id.md),
 dan hasil satu siklus pengujian ada di [laporan ringkasan hasil tes](docs/TEST-SUMMARY.id.md).
-Ikuti [matriks pengujian](docs/TEST-PLAN.md) (dipetakan ke tes otomatis di
-[matriks traceability](docs/TRACEABILITY.md)) dan
-[kontrak API](docs/API.md). Saat aplikasi berjalan, impor
+Ikuti [matriks pengujian](docs/TEST-PLAN.id.md) (dipetakan ke tes otomatis di
+[matriks traceability](docs/TRACEABILITY.id.md)) dan
+[kontrak API](docs/API.id.md). Saat aplikasi berjalan, impor
 [koleksi Postman](postman/Document-Approval-QA.postman_collection.json).
 Jalankan koleksi dari awal sampai akhir di **Collection Runner**, atau jalankan
 `npm run test:postman` untuk menjalankannya lewat Newman di command line. CI memakai
@@ -81,7 +81,7 @@ npm run report -- playwright-report-legacy
 ```
 
 Buka **Trace** pada tes browser yang gagal dan ikuti langkah investigasi di
-[laporan BUG-001](docs/BUG-001.md). Untuk mereproduksi secara manual, hentikan
+[laporan BUG-001](docs/BUG-001.id.md). Untuk mereproduksi secara manual, hentikan
 server manual yang sedang berjalan dan jalankan
 `APPROVAL_LEGACY_BUG=1 npm start` (macOS/Linux). Buat permintaan baru sebelum
 membandingkan kedua mode.

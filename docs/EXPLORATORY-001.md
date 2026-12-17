@@ -1,79 +1,81 @@
-# EXPLORATORY-001 Ketahanan API dan input pada alur persetujuan
+# EXPLORATORY-001 API and input robustness in the approval flow
 
-Catatan sesi exploratory testing. Skenario terstruktur di [rencana pengujian](TEST-PLAN.md)
-memeriksa perilaku yang sudah diperkirakan. Sesi ini mencari hal yang belum
-diperkirakan.
+**English** | [Bahasa Indonesia](EXPLORATORY-001.id.md)
+
+Notes from an exploratory testing session. The structured scenarios in the
+[test plan](TEST-PLAN.md) check behavior that was already anticipated. This session
+looks for what was not.
 
 ## Charter
 
-> **Jelajahi** API dan UI persetujuan dokumen
-> **dengan** input yang tidak lazim (metode HTTP, Content-Type, ukuran body, ID, judul
-> Unicode, kode berulang) dan interaksi tidak biasa (klik ganda, tombol Enter, parameter URL rusak)
-> **untuk menemukan** perilaku yang tidak ada di spesifikasi, risiko keamanan dasar,
-> dan pesan yang menyesatkan.
+> **Explore** the document approval API and UI
+> **with** unusual input (HTTP methods, Content-Type, body size, IDs, Unicode titles,
+> repeated codes) and unusual interaction (double click, the Enter key, broken URL
+> parameters)
+> **to discover** behavior that is not in the specification, basic security risks, and
+> misleading messages.
 
-## Detail sesi
+## Session details
 
-| Item | Nilai |
+| Item | Value |
 | --- | --- |
-| Tanggal | 17 Desember 2026 |
-| Waktu | 08:30:13 sampai 08:30:48 WIB |
-| Durasi aktual | Sekitar 35 detik waktu eksekusi, ditambah penyusunan catatan ini |
-| Build | commit `8f9aed1`, mode fixed, database memori, port 4176 |
-| Lingkungan | macOS, Node.js 24.24.0, Chromium dari Playwright 1.66.0 |
-| Alat | `curl` untuk probe API, satu skrip Playwright sekali pakai untuk probe UI |
-| Pendekatan | Probe berurutan, dibagi tiga kelompok: API (25 request), body besar dan 501 percobaan kode, UI (13 skenario) |
+| Date | 17 December 2026 |
+| Time | 08:30:13 to 08:30:48 WIB |
+| Actual duration | About 35 seconds of execution time, plus writing these notes |
+| Build | commit `8f9aed1`, fixed mode, in-memory database, port 4176 |
+| Environment | macOS, Node.js 24.24.0, Chromium from Playwright 1.66.0 |
+| Tools | `curl` for API probes, a one-off Playwright script for UI probes |
+| Approach | Sequential probes in three groups: API (25 requests), large bodies and 501 code attempts, UI (13 scenarios) |
 
-Sesi ini sengaja pendek dan seluruhnya berbasis skrip. Sesi ini bukan pengganti
-eksplorasi manual yang lebih panjang (lihat bagian *Belum dicakup*).
+This session was deliberately short and entirely script-based. It is not a substitute for
+a longer manual exploration (see *Not covered*).
 
-## Temuan
+## Findings
 
-Kolom *Langkah dan bukti* menggambarkan perilaku pada commit `8f9aed1`, yaitu saat sesi
-berlangsung. Kolom *Status* menunjukkan perbaikan sesudahnya.
+The *Steps and evidence* column describes the behavior at commit `8f9aed1`, when the
+session took place. The *Status* column shows the fix applied afterwards.
 
-Tingkat keparahan: **Tinggi** (risiko pada tujuan utama aplikasi), **Sedang**
-(perilaku API yang menyimpang dari praktik umum atau berisiko operasional),
-**Rendah** (kenyamanan, pesan, atau konsistensi).
+Severity: **High** (risk to the main purpose of the app), **Medium** (API behavior that
+departs from common practice or carries an operational risk), **Low** (convenience,
+message, or consistency).
 
-| ID | Keparahan | Temuan | Langkah dan bukti | Status |
+| ID | Severity | Finding | Steps and evidence | Status |
 | --- | --- | --- | --- | --- |
-| EXP-01 | Tinggi | Tidak ada batas percobaan kode. Kode enam digit hanya punya satu juta kemungkinan, jadi bisa ditebak dengan brute force. | Kirim 500 kode salah berurutan ke permintaan yang sama: semuanya `422`. Lalu kirim kode benar: `200`, permintaan disetujui. | Diperbaiki: QA-15 |
-| EXP-02 | Sedang | `Content-Type` tidak diperiksa. | `POST /api/requests` dengan `text/plain` dan tanpa header sama sekali: keduanya `201`. Body bentuk form (`title=D&fixture=standard`) menghasilkan `400 INVALID_JSON`, bukan `415`. | Diperbaiki: QA-17 |
-| EXP-03 | Sedang | Tidak ada batas ukuran body. Server membaca seluruh body ke memori sebelum memvalidasi. | Body 50 MB berisi judul panjang: respons `400` baru muncul setelah body dibaca dan di-parse. Setelah itu memori proses server (RSS) mencapai sekitar 270 MB. | Diperbaiki: QA-18 |
-| EXP-04 | Rendah | Metode HTTP yang salah menghasilkan `404 NOT_FOUND` dengan pesan "Request not found.", bukan `405` dengan header `Allow`. | `DELETE /api/requests/1`, `PUT /api/requests/1`, `GET /api/requests/1/approve`, `POST /` dan `HEAD /` semuanya `404`. | Diperbaiki: QA-16 |
-| EXP-05 | Rendah | Panjang judul dihitung dalam unit UTF-16, bukan karakter yang terlihat. Pesan "80 characters" menyesatkan untuk emoji. | Judul 41 emoji ditolak (`400` di API, pesan batas 80 karakter di UI). Judul 40 emoji diterima. | Terbuka |
-| EXP-06 | Rendah | UI memangkas spasi pada judul tetapi tidak pada kode. Kode yang ditempel dengan spasi ditolak. | Isi `" 123456"` atau `"123456 "`: UI menampilkan "Enter exactly six digits (0-9)." Judul `"   spaced   "` tersimpan sebagai `spaced`. | Terbuka |
-| EXP-07 | Rendah | Satu sumber daya punya lebih dari satu URL. | `GET /api/requests/001` mengembalikan permintaan 1. `GET /api/requests/1/` (garis miring di akhir) menghasilkan `404`. | Terbuka |
-| EXP-08 | Rendah | Kegagalan jaringan menampilkan teks mentah browser. | Putus koneksi saat Create request: UI menampilkan "Failed to fetch". | Terbuka |
-| EXP-09 | Rendah | Parameter `?request=` yang tidak valid diperlakukan tidak konsisten. | `abc`, `1.5`, dan `-1` diabaikan tanpa pesan. `0` dan `999999` menampilkan "Request not found." | Terbuka |
+| EXP-01 | High | There is no limit on code attempts. A six-digit code has only one million possibilities, so it can be guessed by brute force. | Send 500 wrong codes in a row to the same request: all return `422`. Then send the correct code: `200`, the request is approved. | Fixed: QA-15 |
+| EXP-02 | Medium | `Content-Type` is not checked. | `POST /api/requests` with `text/plain` and with no header at all: both return `201`. A form-style body (`title=D&fixture=standard`) returns `400 INVALID_JSON`, not `415`. | Fixed: QA-17 |
+| EXP-03 | Medium | There is no limit on body size. The server reads the whole body into memory before validating. | A 50 MB body containing a long title: the `400` response only appears after the body is read and parsed. Afterwards the server process memory (RSS) reaches about 270 MB. | Fixed: QA-18 |
+| EXP-04 | Low | A wrong HTTP method returns `404 NOT_FOUND` with the message "Request not found.", not `405` with an `Allow` header. | `DELETE /api/requests/1`, `PUT /api/requests/1`, `GET /api/requests/1/approve`, `POST /` and `HEAD /` all return `404`. | Fixed: QA-16 |
+| EXP-05 | Low | Title length is counted in UTF-16 units, not visible characters. The "80 characters" message is misleading for emoji. | A 41-emoji title is rejected (`400` in the API, the 80-character message in the UI). A 40-emoji title is accepted. | Open |
+| EXP-06 | Low | The UI trims spaces from the title but not from the code. A code pasted with spaces is rejected. | Enter `" 123456"` or `"123456 "`: the UI shows "Enter exactly six digits (0-9)." The title `"   spaced   "` is saved as `spaced`. | Open |
+| EXP-07 | Low | One resource has more than one URL. | `GET /api/requests/001` returns request 1. `GET /api/requests/1/` (trailing slash) returns `404`. | Open |
+| EXP-08 | Low | A network failure shows the raw browser text. | Drop the connection during Create request: the UI shows "Failed to fetch". | Open |
+| EXP-09 | Low | Invalid `?request=` parameters are handled inconsistently. | `abc`, `1.5`, and `-1` are ignored without a message. `0` and `999999` show "Request not found." | Open |
 
-## Yang berperilaku benar
+## What behaved correctly
 
-- **XSS.** Judul `<img src=x onerror=alert(1)>` ditampilkan sebagai teks. Tidak ada
-  elemen `img` yang disisipkan dan tidak ada dialog yang muncul.
-- **Klik ganda.** Klik ganda pada **Approve document** hanya mengirim satu request.
-  Tombol dinonaktifkan selama request berjalan.
-- **Mass assignment.** Field tambahan seperti `status: "approved"` dan `approvedAt` di body
-  create diabaikan. Permintaan tetap `pending`.
-- **Tipe data.** Judul berupa angka, body `null`, dan body array menghasilkan
-  `400 INVALID_REQUEST`. Kode `null` dan body `null` pada approve menghasilkan
+- **XSS.** The title `<img src=x onerror=alert(1)>` is displayed as text. No `img`
+  element is inserted and no dialog appears.
+- **Double click.** Double-clicking **Approve document** sends only one request. The
+  button is disabled while the request is running.
+- **Mass assignment.** Extra fields such as `status: "approved"` and `approvedAt` in the
+  create body are ignored. The request stays `pending`.
+- **Data types.** A numeric title, a `null` body, and an array body return
+  `400 INVALID_REQUEST`. A `null` code and a `null` body on approve return
   `400 INVALID_CODE_FORMAT`.
-- **ID ekstrem.** ID dengan 20 digit dan `9007199254740993` menghasilkan `404`, bukan `500`.
-- **Tombol Enter.** Menekan Enter mengirim form pembuatan dan form persetujuan.
+- **Extreme IDs.** An ID with 20 digits and `9007199254740993` return `404`, not `500`.
+- **The Enter key.** Pressing Enter submits both the create form and the approval form.
 
-## Belum dicakup
+## Not covered
 
-- Eksplorasi manual dengan mata manusia: kesan visual, alur yang membingungkan, teks yang ambigu.
-- Aksesibilitas (pembaca layar, navigasi keyboard penuh, kontras).
-- Browser selain Chromium dan perangkat nyata.
-- Perilaku saat database file dipakai bersama dua proses, atau saat disk penuh.
-- Pengujian performa dan beban.
+- Manual exploration with human eyes: visual impressions, confusing flows, ambiguous text.
+- Accessibility (screen reader, full keyboard navigation, contrast).
+- Browsers other than Chromium, and real devices.
+- Behavior when the database file is shared by two processes, or when the disk is full.
+- Performance and load testing.
 
-## Tindak lanjut
+## Follow-up
 
-EXP-01 sampai EXP-04 diubah menjadi skenario terstruktur supaya tidak bergantung pada
-sesi ini lagi, lalu diperbaiki dan diuji ulang: EXP-01 menjadi QA-15, EXP-04 menjadi
-QA-16, EXP-02 menjadi QA-17, dan EXP-03 menjadi QA-18. EXP-05 sampai EXP-09
-adalah keputusan produk atau perbaikan kecil. Semuanya dicatat di sini dan sengaja tidak
-diubah dalam sesi ini.
+EXP-01 to EXP-04 were turned into structured scenarios so they no longer depend on this
+session, then fixed and retested: EXP-01 became QA-15, EXP-04 became QA-16, EXP-02
+became QA-17, and EXP-03 became QA-18. EXP-05 to EXP-09 are product decisions or small
+fixes. They are all recorded here and were deliberately left unchanged in this session.

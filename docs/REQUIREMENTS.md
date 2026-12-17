@@ -1,100 +1,101 @@
-# Spesifikasi kebutuhan
+# Requirements specification
 
-Dokumen ini menjelaskan perilaku yang diharapkan dari lab persetujuan dokumen
-dalam bentuk user story dan acceptance criteria (AC). Setiap AC dipetakan ke
-skenario di [rencana pengujian](TEST-PLAN.md), dan skenario itu dipetakan ke tes
-otomatis di [matriks traceability](TRACEABILITY.md). Rinciannya ada di
-[kontrak API](API.md).
+**English** | [Bahasa Indonesia](REQUIREMENTS.id.md)
 
-Aplikasi memakai data fiktif. Kode persetujuan adalah fixture tetap untuk
-pengujian dan bukan mekanisme autentikasi.
+This document describes the expected behavior of the document approval lab as user
+stories and acceptance criteria (AC). Each AC is mapped to a scenario in the
+[test plan](TEST-PLAN.md), and each scenario is mapped to an automated test in the
+[traceability matrix](TRACEABILITY.md). Details are in the [API contract](API.md).
 
-## US-01 Membuat permintaan persetujuan
+The app uses fictional data. The approval code is a fixed fixture for testing and is not
+an authentication mechanism.
 
-Sebagai pembuat permintaan, saya ingin membuat permintaan dengan judul dokumen
-agar dokumen itu menunggu persetujuan.
+## US-01 Create an approval request
 
-| AC | Kriteria | Skenario |
+As a requester, I want to create a request with a document title so that the document
+waits for approval.
+
+| AC | Criterion | Scenario |
 | --- | --- | --- |
-| AC-01.1 | Permintaan baru berstatus `pending` dan `approvedAt` bernilai `null`. | QA-01 |
-| AC-01.2 | Judul harus berisi 1–80 karakter setelah spasi di awal dan akhir dihapus. Judul 1 dan 80 karakter diterima. | QA-13 |
-| AC-01.3 | Judul kosong, hanya spasi, atau lebih dari 80 karakter ditolak dengan `400 INVALID_REQUEST`. | QA-13 |
-| AC-01.4 | UI menahan pengiriman judul yang tidak valid tanpa memanggil API. Peringatan muncul setelah submit dan teks yang diketik tetap utuh. | QA-09, QA-13 |
-| AC-01.5 | Fixture hanya boleh `standard` atau `leading-zero`. Nilai lain ditolak dan tidak membuat permintaan. | QA-11 |
+| AC-01.1 | A new request has status `pending` and `approvedAt` is `null`. | QA-01 |
+| AC-01.2 | The title must contain 1–80 characters after leading and trailing spaces are removed. Titles of 1 and 80 characters are accepted. | QA-13 |
+| AC-01.3 | An empty title, a whitespace-only title, or a title over 80 characters is rejected with `400 INVALID_REQUEST`. | QA-13 |
+| AC-01.4 | The UI blocks an invalid title without calling the API. The warning appears after submit and the typed text stays intact. | QA-09, QA-13 |
+| AC-01.5 | The fixture may only be `standard` or `leading-zero`. Any other value is rejected and no request is created. | QA-11 |
 
-## US-02 Menyetujui dengan kode enam digit
+## US-02 Approve with a six-digit code
 
-Sebagai penyetuju, saya ingin menyetujui permintaan dengan kode enam digit agar
-dokumen berstatus disetujui.
+As an approver, I want to approve a request with a six-digit code so that the document
+becomes approved.
 
-| AC | Kriteria | Skenario |
+| AC | Criterion | Scenario |
 | --- | --- | --- |
-| AC-02.1 | Kode yang benar mengubah status menjadi `approved` dan mengisi `approvedAt` dengan waktu UTC. | QA-01 |
-| AC-02.2 | Status dan waktu persetujuan tetap sama setelah `GET` atau memuat ulang halaman. | QA-01 |
-| AC-02.3 | Kode dibandingkan sebagai teks. Nol di depan adalah bagian dari kode, jadi `042731` valid. | QA-05 |
-| AC-02.4 | Setelah disetujui, UI menampilkan `Approved`, waktu dalam WIB, dan menyembunyikan formulir persetujuan. | QA-01, QA-07 |
+| AC-02.1 | The correct code changes the status to `approved` and sets `approvedAt` to a UTC time. | QA-01 |
+| AC-02.2 | The status and approval time stay the same after a `GET` or a page reload. | QA-01 |
+| AC-02.3 | The code is compared as text. A leading zero is part of the code, so `042731` is valid. | QA-05 |
+| AC-02.4 | After approval, the UI shows `Approved` and the time in WIB, and hides the approval form. | QA-01, QA-07 |
 
-## US-03 Menolak kode yang salah
+## US-03 Reject a wrong code
 
-Sebagai pemilik dokumen, saya ingin kode yang salah ditolak tanpa mengubah
-dokumen agar dokumen tidak disetujui secara keliru.
+As a document owner, I want a wrong code to be rejected without changing the document so
+that the document is not approved by mistake.
 
-| AC | Kriteria | Skenario |
+| AC | Criterion | Scenario |
 | --- | --- | --- |
-| AC-03.1 | Kode berformat valid tetapi salah menghasilkan `422 INCORRECT_CODE`. Status tetap `pending` dan `approvedAt` tetap `null`. | QA-02 |
-| AC-03.2 | Kode yang bukan string enam digit ASCII (angka, lima atau tujuh digit, huruf, digit full-width, newline di akhir) menghasilkan `400 INVALID_CODE_FORMAT` dan tidak mengubah data. | QA-04, QA-10 |
-| AC-03.3 | Setelah penolakan, pengguna bisa mengirim kode yang benar pada permintaan yang sama. Pesan kesalahan hilang setelah berhasil. | QA-03 |
-| AC-03.4 | UI menampilkan `Last attempt: Failed` untuk pengiriman terakhir yang ditolak. Penanda ini tidak mengubah status dokumen dan tidak disimpan setelah halaman dimuat ulang. | QA-02, QA-10 |
+| AC-03.1 | A wrong code in a valid format returns `422 INCORRECT_CODE`. The status stays `pending` and `approvedAt` stays `null`. | QA-02 |
+| AC-03.2 | A code that is not a string of six ASCII digits (a number, five or seven digits, letters, full-width digits, a trailing newline) returns `400 INVALID_CODE_FORMAT` and changes no data. | QA-04, QA-10 |
+| AC-03.3 | After a rejection, the user can send the correct code on the same request. The error message disappears after success. | QA-03 |
+| AC-03.4 | The UI shows `Last attempt: Failed` for the most recent rejected submission. This marker does not change the document status and is not kept after the page is reloaded. | QA-02, QA-10 |
 
-## US-04 Persetujuan hanya terjadi sekali
+## US-04 Approval happens only once
 
-Sebagai auditor, saya ingin satu permintaan hanya disetujui satu kali agar waktu
-persetujuan asli tidak berubah.
+As an auditor, I want a request to be approved only once so that the original approval
+time does not change.
 
-| AC | Kriteria | Skenario |
+| AC | Criterion | Scenario |
 | --- | --- | --- |
-| AC-04.1 | Mengirim kode valid ke permintaan yang sudah disetujui menghasilkan `409 ALREADY_APPROVED`. Waktu persetujuan asli tidak berubah. | QA-06 |
-| AC-04.2 | Jika dua persetujuan valid datang bersamaan, tepat satu berhasil (`200`) dan satu ditolak (`409`). | QA-14 |
-| AC-04.3 | Tab yang menampilkan data basi mengambil ulang status setelah menerima `409` dan menampilkan waktu persetujuan asli. | QA-07 |
+| AC-04.1 | Sending a valid code to an already approved request returns `409 ALREADY_APPROVED`. The original approval time does not change. | QA-06 |
+| AC-04.2 | If two valid approvals arrive at the same time, exactly one succeeds (`200`) and one is rejected (`409`). | QA-14 |
+| AC-04.3 | A tab that shows stale data fetches the status again after receiving `409` and shows the original approval time. | QA-07 |
 
-## US-05 Tampilan tetap terbaca
+## US-05 The display stays readable
 
-Sebagai pengguna di layar kecil, saya ingin judul panjang tetap terbaca agar
-halaman tidak bisa digulir ke samping.
+As a user on a small screen, I want a long title to stay readable so that the page does
+not scroll sideways.
 
-| AC | Kriteria | Skenario |
+| AC | Criterion | Scenario |
 | --- | --- | --- |
-| AC-05.1 | Pada lebar 390 px, judul 80 karakter tanpa spasi membungkus dan halaman tidak memiliki scroll horizontal. | QA-08 |
+| AC-05.1 | At a width of 390 px, an 80-character title without spaces wraps and the page has no horizontal scroll. | QA-08 |
 
-## US-06 Respons kesalahan API yang konsisten
+## US-06 Consistent API error responses
 
-Sebagai konsumen API, saya ingin setiap kesalahan memakai bentuk dan kode yang
-sama agar klien bisa menanganinya secara otomatis.
+As an API consumer, I want every error to use the same shape and codes so that clients
+can handle them automatically.
 
-| AC | Kriteria | Skenario |
+| AC | Criterion | Scenario |
 | --- | --- | --- |
-| AC-06.1 | Semua kesalahan memakai bentuk `{"error":{"code","message"}}`. | QA-11, QA-12 |
-| AC-06.2 | Body JSON yang rusak menghasilkan `400 INVALID_JSON` dan tidak mengubah data. | QA-11 |
-| AC-06.3 | ID permintaan yang tidak ada dan rute API yang tidak dikenal menghasilkan `404 NOT_FOUND`. | QA-12 |
-| AC-06.4 | Metode HTTP yang tidak sesuai dengan rute menghasilkan `405 METHOD_NOT_ALLOWED` dengan header `Allow`, dan tidak mengubah data. | QA-16 |
-| AC-06.5 | Body permintaan yang bukan `application/json` menghasilkan `415 UNSUPPORTED_MEDIA_TYPE`. | QA-17 |
-| AC-06.6 | Body permintaan lebih dari 1024 byte menghasilkan `413 PAYLOAD_TOO_LARGE`. Body tepat 1024 byte diterima. | QA-18 |
+| AC-06.1 | All errors use the shape `{"error":{"code","message"}}`. | QA-11, QA-12 |
+| AC-06.2 | A malformed JSON body returns `400 INVALID_JSON` and changes no data. | QA-11 |
+| AC-06.3 | A request ID that does not exist and an unknown API route return `404 NOT_FOUND`. | QA-12 |
+| AC-06.4 | An HTTP method that does not match the route returns `405 METHOD_NOT_ALLOWED` with an `Allow` header, and changes no data. | QA-16 |
+| AC-06.5 | A request body that is not `application/json` returns `415 UNSUPPORTED_MEDIA_TYPE`. | QA-17 |
+| AC-06.6 | A request body over 1024 bytes returns `413 PAYLOAD_TOO_LARGE`. A body of exactly 1024 bytes is accepted. | QA-18 |
 
-## US-07 Membatasi tebakan kode
+## US-07 Limit code guesses
 
-Sebagai pemilik dokumen, saya ingin jumlah tebakan kode dibatasi agar kode enam
-digit tidak bisa ditebak dengan mencoba satu per satu.
+As a document owner, I want the number of code guesses to be limited so that the
+six-digit code cannot be guessed by trying one after another.
 
-| AC | Kriteria | Skenario |
+| AC | Criterion | Scenario |
 | --- | --- | --- |
-| AC-07.1 | Setelah tiga kode salah berturut-turut pada satu permintaan, permintaan itu terkunci selama 60 detik. Kode salah ketiga masih menghasilkan `422`. | QA-15 |
-| AC-07.2 | Selama terkunci, setiap kiriman kode, termasuk kode yang benar, menghasilkan `429 TOO_MANY_ATTEMPTS` dengan header `Retry-After`. Status tetap `pending`, dan kiriman itu tidak memperpanjang kunci. | QA-15 |
-| AC-07.3 | Setelah kunci berakhir, kode yang benar menyetujui permintaan. | QA-15 |
-| AC-07.4 | Kode berformat salah (`400`) tidak dihitung. Kunci hanya berlaku untuk permintaan yang bersangkutan, dan permintaan yang sudah disetujui tetap menghasilkan `409`. | QA-15 |
-| AC-07.5 | UI menampilkan pesan kunci beserta sisa waktu dan `Last attempt: Failed`, tanpa mengubah status dokumen. | QA-15 |
+| AC-07.1 | After three wrong codes in a row on one request, that request is locked for 60 seconds. The third wrong code still returns `422`. | QA-15 |
+| AC-07.2 | While it is locked, every code submission, including the correct one, returns `429 TOO_MANY_ATTEMPTS` with a `Retry-After` header. The status stays `pending`, and the submission does not extend the lock. | QA-15 |
+| AC-07.3 | After the lock ends, the correct code approves the request. | QA-15 |
+| AC-07.4 | Codes in a wrong format (`400`) are not counted. The lock applies only to the request concerned, and an already approved request still returns `409`. | QA-15 |
+| AC-07.5 | The UI shows the lock message with the remaining time and `Last attempt: Failed`, without changing the document status. | QA-15 |
 
-## Di luar cakupan
+## Out of scope
 
-Autentikasi dan otorisasi, verifikasi identitas, tanda tangan elektronik,
-dokumen sungguhan, dan akses banyak pengguna tidak dimodelkan. Lab ini hanya
-menguji aturan bisnis persetujuan dengan kode.
+Authentication and authorization, identity verification, electronic signatures, real
+documents, and multi-user access are not modeled. The lab only tests the business rules
+of approval with a code.
