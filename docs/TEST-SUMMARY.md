@@ -10,6 +10,7 @@ run on the date and commit below, not from a template.
 | Date | 17 December 2026, 08:37 WIB |
 | Build | commit `0d4bf8f`, branch `main` |
 | Environment | macOS, Node.js 24.24.0, Chromium from Playwright 1.66.0, Newman 6.2.3 |
+| CI | GitHub Actions run on commit `bd7dab4` passed: `check:trace`, `npm test`, and `npm run test:postman` ([run](https://github.com/ardi-zanki/qa-lab/actions/runs/49953264817)). The numbers in this report come from a local run on `0d4bf8f`; later commits changed only documents and the `check:trace` script. |
 | App mode | Fixed (main) and legacy (only to reproduce BUG-001) |
 | Database | In-memory SQLite, lock period 1.5 seconds (`APPROVAL_LOCK_MS`) |
 
@@ -84,9 +85,6 @@ the [bug report](BUG-001.md).
 - **No authentication.** The approval code is a fixed fixture that the UI even displays. The lab
   tests business rules, not production security.
 - **The exploratory session was short and script-based.** A longer manual session would likely find more.
-- **CI is not verified for the latest commits.** The commits in this cycle have not been pushed.
-  The last CI run known to pass was on an earlier commit. The Newman and `check:trace` steps in
-  the workflow have only been proven to run locally.
 - **Audit warnings in dev dependencies.** Newman 6.2.3 brings 20 `npm audit` warnings in its
   transitive dependencies (one of them critical). `npm audit --omit=dev` reports 0 findings. The
   tool only runs the project's own collection against `127.0.0.1`.

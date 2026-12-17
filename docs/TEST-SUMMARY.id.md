@@ -10,6 +10,7 @@ run nyata pada tanggal dan commit di bawah, bukan dari template.
 | Tanggal | 17 Desember 2026, 08:37 WIB |
 | Build | commit `0d4bf8f`, branch `main` |
 | Lingkungan | macOS, Node.js 24.24.0, Chromium dari Playwright 1.66.0, Newman 6.2.3 |
+| CI | Run GitHub Actions pada commit `bd7dab4` lulus: `check:trace`, `npm test`, dan `npm run test:postman` ([run](https://github.com/ardi-zanki/qa-lab/actions/runs/49953264817)). Angka di laporan ini berasal dari run lokal pada `0d4bf8f`; commit sesudahnya hanya mengubah dokumen dan skrip `check:trace`. |
 | Mode aplikasi | Fixed (utama) dan legacy (hanya untuk reproduksi BUG-001) |
 | Database | SQLite di memori, masa kunci 1,5 detik (`APPROVAL_LOCK_MS`) |
 
@@ -87,9 +88,6 @@ Detail EXP-01 sampai EXP-09 ada di [EXPLORATORY-001](EXPLORATORY-001.id.md), dan
   Lab ini menguji aturan bisnis, bukan keamanan produksi.
 - **Sesi exploratory singkat dan berbasis skrip.** Eksplorasi manual yang lebih panjang
   kemungkinan menemukan hal lain.
-- **CI belum diverifikasi untuk commit terbaru.** Commit pada siklus ini belum di-push. Run CI
-  terakhir yang saya ketahui lulus pada commit sebelumnya. Langkah Newman dan `check:trace`
-  di workflow baru terbukti berjalan secara lokal saja.
 - **Peringatan audit pada dependensi dev.** Newman 6.2.3 membawa 20 peringatan `npm audit`
   pada dependensi transitifnya (termasuk satu critical). `npm audit --omit=dev` menghasilkan
   0 temuan. Alat ini hanya menjalankan koleksi milik sendiri terhadap `127.0.0.1`.
