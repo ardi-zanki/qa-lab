@@ -43,7 +43,8 @@ permintaan. Aplikasi menyimpan data demo di `var/approval.sqlite`.
 
 ### Pengujian manual dan Postman
 
-Ikuti [matriks pengujian](docs/TEST-PLAN.md) dan
+Ikuti [matriks pengujian](docs/TEST-PLAN.md) (dipetakan ke tes otomatis di
+[matriks traceability](docs/TRACEABILITY.md)) dan
 [kontrak API](docs/API.md). Saat aplikasi berjalan, impor
 [koleksi Postman](postman/Document-Approval-QA.postman_collection.json).
 Jalankan koleksi dari awal sampai akhir di **Collection Runner**, atau jalankan

@@ -16,7 +16,7 @@ async function createRequest(request, fixture = 'standard') {
   return `/api/requests/${record.id}`;
 }
 
-test('valid code approves a request and persists the timestamp', async ({ request }) => {
+test('[QA-01] valid code approves a request and persists the timestamp', async ({ request }) => {
   const url = await createRequest(request);
   const response = await request.post(`${url}/approve`, { data: { code: '123456' } });
   expect(response.status()).toBe(200);
@@ -29,7 +29,7 @@ test('valid code approves a request and persists the timestamp', async ({ reques
   expect(await reloaded.json()).toEqual(approved);
 });
 
-test('accepts titles at the minimum and maximum lengths', async ({ request }) => {
+test('[QA-13] accepts titles at the minimum and maximum lengths', async ({ request }) => {
   for (const title of ['A', 'T'.repeat(80)]) {
     const response = await request.post('/api/requests', {
       data: { title, fixture: 'standard' },
@@ -40,7 +40,7 @@ test('accepts titles at the minimum and maximum lengths', async ({ request }) =>
   }
 });
 
-test('rejects empty, whitespace-only, and overlong titles', async ({ request }) => {
+test('[QA-13] rejects empty, whitespace-only, and overlong titles', async ({ request }) => {
   for (const title of ['', '   ', 'T'.repeat(81)]) {
     const response = await request.post('/api/requests', {
       data: { title, fixture: 'standard' },
@@ -51,7 +51,7 @@ test('rejects empty, whitespace-only, and overlong titles', async ({ request }) 
   }
 });
 
-test('rejects malformed JSON and unsupported fixtures', async ({ request }) => {
+test('[QA-11] rejects malformed JSON and unsupported fixtures', async ({ request }) => {
   const malformedCreate = await request.post('/api/requests', {
     data: Buffer.from('{"title":'),
     headers: { 'content-type': 'application/json' },
@@ -73,7 +73,7 @@ test('rejects malformed JSON and unsupported fixtures', async ({ request }) => {
   expect(await malformedApproval.json()).toMatchObject({ error: { code: 'INVALID_JSON' } });
 });
 
-test('returns not found for unknown requests and routes', async ({ request }) => {
+test('[QA-12] returns not found for unknown requests and routes', async ({ request }) => {
   for (const path of ['/api/requests/999999999', '/api/unknown']) {
     const response = await request.get(path);
     expect(response.status()).toBe(404);
@@ -81,7 +81,7 @@ test('returns not found for unknown requests and routes', async ({ request }) =>
   }
 });
 
-test('rejects a wrong six-digit code without changing the request', async ({ request }) => {
+test('[QA-02] rejects a wrong six-digit code without changing the request', async ({ request }) => {
   const url = await createRequest(request);
   const response = await request.post(`${url}/approve`, { data: { code: '999999' } });
   expect(response.status()).toBe(422);
@@ -92,7 +92,7 @@ test('rejects a wrong six-digit code without changing the request', async ({ req
   });
 });
 
-test('rejects truncated and numeric codes', async ({ request }) => {
+test('[QA-04] rejects truncated and numeric codes', async ({ request }) => {
   const url = await createRequest(request, 'leading-zero');
   for (const code of ['', '42731', 42731, 'abcdef', '042731\n', '０４２７３１', '0427317']) {
     const response = await request.post(`${url}/approve`, { data: { code } });
@@ -105,14 +105,14 @@ test('rejects truncated and numeric codes', async ({ request }) => {
   });
 });
 
-test('a leading zero remains part of a valid approval code @leading-zero', async ({ request }) => {
+test('[QA-05] a leading zero remains part of a valid approval code @leading-zero', async ({ request }) => {
   const url = await createRequest(request, 'leading-zero');
   const response = await request.post(`${url}/approve`, { data: { code: '042731' } });
   expect(response.status(), await response.text()).toBe(200);
   expect(await response.json()).toMatchObject({ status: 'approved' });
 });
 
-test('duplicate approval preserves the original timestamp', async ({ request }) => {
+test('[QA-06] duplicate approval preserves the original timestamp', async ({ request }) => {
   const url = await createRequest(request);
   const options = { data: { code: '123456' } };
   const approved = await request.post(`${url}/approve`, options);
@@ -124,7 +124,7 @@ test('duplicate approval preserves the original timestamp', async ({ request }) 
   expect(await (await request.get(url)).json()).toEqual(await approved.json());
 });
 
-test('allows only one of two simultaneous approvals', async ({ request }) => {
+test('[QA-14] allows only one of two simultaneous approvals', async ({ request }) => {
   const url = await createRequest(request);
   const options = { data: { code: '123456' } };
   const responses = await Promise.all([

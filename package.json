@@ -11,6 +11,7 @@
     "start": "node app/server.js",
     "test": "playwright test",
     "test:postman": "node scripts/run-postman.js",
+    "check:trace": "node scripts/check-traceability.js",
     "test:bug": "playwright test --config playwright.legacy.config.js --grep @leading-zero",
     "report": "playwright show-report"
   },

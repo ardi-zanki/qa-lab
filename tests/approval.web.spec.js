@@ -17,7 +17,7 @@ async function submitCode(page, code) {
   return approvalResponse;
 }
 
-test('blocks an empty title in the form', async ({ page }) => {
+test('[QA-13] blocks an empty title in the form', async ({ page }) => {
   await page.goto('/');
   const titleInput = page.getByLabel('Document title');
   let createRequests = 0;
@@ -36,7 +36,7 @@ test('blocks an empty title in the form', async ({ page }) => {
   await expect(page.locator('#request')).toBeHidden();
 });
 
-test('creates a request with a one-character title', async ({ page }) => {
+test('[QA-13] creates a request with a one-character title', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Document title').fill('A');
   await page.getByRole('button', { name: 'Create request' }).click();
@@ -45,7 +45,7 @@ test('creates a request with a one-character title', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('Status: Pending');
 });
 
-test('approves a request and shows the saved state after reload', async ({ page }) => {
+test('[QA-01] approves a request and shows the saved state after reload', async ({ page }) => {
   await createRequest(page);
   const response = await submitCode(page, '123456');
   expect(response.status()).toBe(200);
@@ -56,7 +56,7 @@ test('approves a request and shows the saved state after reload', async ({ page 
   await expect(page.getByText(/^Approved at:/)).toBeVisible();
 });
 
-test('shows an error for a wrong code and lets the user retry', async ({ page }) => {
+test('[QA-02][QA-03][QA-10] shows an error for a wrong code and lets the user retry', async ({ page }) => {
   await createRequest(page);
   const approvalAlert = page.getByRole('region', { name: 'Purchase request' }).getByRole('alert');
   await page.getByLabel('Approval code').fill('1234567');
@@ -84,7 +84,7 @@ test('shows an error for a wrong code and lets the user retry', async ({ page })
   await expect(page.getByRole('status')).toHaveText('Status: Approved');
 });
 
-test('approves a document whose code starts with zero @leading-zero', async ({ page }) => {
+test('[QA-05] approves a document whose code starts with zero @leading-zero', async ({ page }) => {
   await createRequest(page, 'leading-zero');
   const response = await submitCode(page, '042731');
   if (response.status() === 422) {
@@ -96,7 +96,7 @@ test('approves a document whose code starts with zero @leading-zero', async ({ p
   await expect(page.getByRole('status')).toHaveText('Status: Approved');
 });
 
-test('refreshes a stale approval in a second tab without changing the timestamp', async ({ page, context }) => {
+test('[QA-07] refreshes a stale approval in a second tab without changing the timestamp', async ({ page, context }) => {
   await createRequest(page);
   const secondTab = await context.newPage();
   await secondTab.goto(page.url());
@@ -123,7 +123,7 @@ test('refreshes a stale approval in a second tab without changing the timestamp'
   await expect(secondTab.getByRole('button', { name: 'Approve document' })).toBeHidden();
 });
 
-test('synchronizes two tabs after simultaneous approval attempts', async ({ page, context }) => {
+test('[QA-07][QA-14] synchronizes two tabs after simultaneous approval attempts', async ({ page, context }) => {
   await createRequest(page);
   const secondTab = await context.newPage();
   await secondTab.goto(page.url());
@@ -167,7 +167,7 @@ test('synchronizes two tabs after simultaneous approval attempts', async ({ page
   expect(timestamps[0]).toBe(timestamps[1]);
 });
 
-test('validates an overlong title and wraps an 80-character title on a narrow screen', async ({ page }) => {
+test('[QA-08][QA-09] validates an overlong title and wraps an 80-character title on a narrow screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const title = 'W'.repeat(80);

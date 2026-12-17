@@ -19,6 +19,8 @@ kasus retry dan replay yang memang memakai record yang sama.
 | QA-10 | Validasi UI | Pada permintaan pending, ketik kode 7 digit atau berisi huruf. | Tidak ada peringatan saat mengetik. Setelah submit, teks tetap utuh, peringatan format muncul, `Last attempt: Failed` terlihat, dan status dokumen tetap `Pending`. |
 | QA-11 | Kontrak API | Kirim JSON rusak pada endpoint create/approve dan fixture yang tidak didukung pada endpoint create. | JSON rusak menghasilkan `400 INVALID_JSON`; fixture tidak didukung menghasilkan `400 INVALID_REQUEST`. Tidak ada permintaan yang dibuat atau disetujui. |
 | QA-12 | Kontrak API | Ambil ID permintaan yang tidak ada dan akses rute API yang tidak dikenal. | Kedua permintaan menghasilkan `404 NOT_FOUND`. |
+| QA-13 | Batas nilai | Buat permintaan dengan judul 1 karakter dan 80 karakter. Coba judul kosong, hanya spasi, dan 81 karakter, lewat API dan UI. | Judul 1 dan 80 karakter menghasilkan `201`. Judul kosong, hanya spasi, atau 81 karakter menghasilkan `400 INVALID_REQUEST` di API, dan UI menahan pengiriman tanpa request API. |
+| QA-14 | Konkurensi | Kirim dua persetujuan valid bersamaan ke permintaan yang sama, lewat API dan dua tab browser. | Tepat satu respons `200` dan satu `409 ALREADY_APPROVED`. Kedua tab menampilkan waktu persetujuan yang sama. |
 
 QA-01 dan QA-03 membuktikan alur utama dan pemulihan di browser. QA-02 dan
 QA-04 membedakan kode yang salah dari format yang salah. QA-05 membuktikan
@@ -28,6 +30,12 @@ QA-08 melindungi layout ketika judul memenuhi panjang maksimum. QA-09 dan
 QA-10 memeriksa kapan peringatan muncul, nilai yang dipertahankan, dan pemisahan
 status dokumen dari hasil percobaan persetujuan. QA-11 dan QA-12 memeriksa
 respons untuk input JSON, fixture, ID, dan rute API yang tidak valid.
+QA-13 menguji batas panjang judul di kedua sisi batas. QA-14 memastikan hanya satu
+persetujuan yang menang ketika dua permintaan datang bersamaan.
+
+Setiap ID di atas dipakai sebagai awalan nama tes Playwright, misalnya
+`[QA-05]`. Pemetaan lengkap ke tes otomatis dan koleksi Postman ada di
+[matriks traceability](TRACEABILITY.md).
 
 `Last attempt: Failed` adalah umpan balik UI untuk pengiriman terakhir yang
 ditolak. Status ini tidak mengubah status dokumen (`pending` atau `approved`)
