@@ -4,3 +4,4 @@ test-results/
 var/
 .DS_Store
 playwright-report-legacy/
+newman-report/

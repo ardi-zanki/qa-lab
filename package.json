@@ -10,10 +10,12 @@
   "scripts": {
     "start": "node app/server.js",
     "test": "playwright test",
+    "test:postman": "node scripts/run-postman.js",
     "test:bug": "playwright test --config playwright.legacy.config.js --grep @leading-zero",
     "report": "playwright show-report"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0"
+    "@playwright/test": "1.66.0",
+    "newman": "6.2.3"
   }
 }

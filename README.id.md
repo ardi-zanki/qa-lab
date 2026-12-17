@@ -46,7 +46,9 @@ permintaan. Aplikasi menyimpan data demo di `var/approval.sqlite`.
 Ikuti [matriks pengujian](docs/TEST-PLAN.md) dan
 [kontrak API](docs/API.md). Saat aplikasi berjalan, impor
 [koleksi Postman](postman/Document-Approval-QA.postman_collection.json).
-Jalankan koleksi dari awal sampai akhir di **Collection Runner**. Variabel
+Jalankan koleksi dari awal sampai akhir di **Collection Runner**, atau jalankan
+`npm run test:postman` untuk menjalankannya lewat Newman di command line. CI memakai
+perintah yang sama dan mengunggah laporan JUnit. Variabel
 `baseUrl` sudah menunjuk ke aplikasi lokal. Setiap run membuat dua record baru
 dan menggunakan ID dari respons create.
 

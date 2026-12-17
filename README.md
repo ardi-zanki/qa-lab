@@ -25,7 +25,7 @@ Playwright Test, Postman, GitHub Actions.
 | API testing | [API contract](docs/API.md), Playwright API tests, and a [Postman collection](postman/Document-Approval-QA.postman_collection.json) with assertions on status, error codes, and persisted state |
 | UI automation | Playwright browser tests for the approval flow, form validation, two-tab conflicts, and a 390 px layout |
 | Defect investigation | [BUG-001](docs/BUG-001.md): a leading-zero code is rejected. The write-up uses a Playwright trace to separate a UI problem from a server problem |
-| CI | GitHub Actions runs the suite on every push |
+| CI | GitHub Actions runs the Playwright suite and the Postman collection (via Newman) on every push |
 
 ## Case study: code `042731`
 
@@ -53,13 +53,16 @@ npm ci
 npx playwright install chromium
 npm start            # app at http://127.0.0.1:4173
 npm test             # Playwright API and browser tests (fixed mode)
+npm run test:postman # runs the Postman collection with Newman against a temporary app instance
 npm run test:bug     # reproduces BUG-001 in legacy mode; two tests are expected to fail
 npm run report       # open the HTML report
 ```
 
 To try the flow by hand, create a request, choose **Standard code** (`123456`) or
 **Code with leading zero** (`042731`), and approve it. For the Postman collection,
-import it while the app is running and use the Collection Runner from start to finish.
+import it while the app is running and use the Collection Runner from start to finish,
+or run `npm run test:postman` to do the same from the command line. CI runs that command
+and uploads a JUnit report.
 
 ## Repository layout
 
@@ -68,6 +71,7 @@ import it while the app is running and use the Collection Runner from start to f
 | `app/` | Node HTTP server and the browser UI |
 | `tests/` | Playwright API and browser specs |
 | `postman/` | Postman collection |
+| `scripts/` | Helper that runs the collection with Newman |
 | `docs/` | Test plan, API contract, bug report, screenshots |
 | `.github/workflows/qa.yml` | CI pipeline |
 
