@@ -12,6 +12,14 @@ test design, API and browser automation, and defect investigation.
 All data and codes are synthetic fixtures. The app does not handle real documents,
 verify identity, or create electronic signatures.
 
+**Results at a glance** ([test summary report](docs/TEST-SUMMARY.md)):
+
+- 18 test scenarios, all automated with Playwright: 25 API and browser tests, all passing.
+- 22 of 22 Postman assertions passing through Newman.
+- [Exploratory testing](docs/EXPLORATORY-001.md) raised 9 findings: 4 fixed and covered by
+  tests, 5 low-severity ones still open.
+- 1 seeded defect ([BUG-001](docs/BUG-001.md)) reproduced, traced to its root cause, and retested.
+
 **Stack:** Node.js 24 (`node:sqlite`), SQLite, plain HTML/CSS/JavaScript,
 Playwright Test (TypeScript), Postman, GitHub Actions.
 

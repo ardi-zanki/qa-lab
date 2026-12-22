@@ -88,11 +88,6 @@ test('[QA-02][QA-03][QA-10] shows an error for a wrong code and lets the user re
 test('[QA-05] approves a document whose code starts with zero @leading-zero', async ({ page }) => {
   await createRequest(page, 'leading-zero');
   const response = await submitCode(page, '042731');
-  if (response.status() === 422) {
-    await expect(page.getByRole('alert')).toHaveText('The approval code is incorrect.');
-    await expect(page.getByRole('status')).toHaveText('Status: Pending');
-    await expect(page.getByRole('button', { name: 'Approve document' })).toBeEnabled();
-  }
   expect(response.status(), await response.text()).toBe(200);
   await expect(page.getByRole('status')).toHaveText('Status: Approved');
 });

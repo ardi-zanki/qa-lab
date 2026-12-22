@@ -8,6 +8,15 @@ Proyek portofolio QA untuk alur persetujuan dokumen dengan kode enam digit.
 Data dan kode hanya fixture sintetis. Aplikasi ini tidak mengelola dokumen nyata,
 memverifikasi identitas, atau membuat tanda tangan elektronik.
 
+**Ringkasan hasil** ([laporan ringkasan hasil tes](docs/TEST-SUMMARY.id.md)):
+
+- 18 skenario tes, semuanya diotomasi dengan Playwright: 25 tes API dan browser, semua lulus.
+- 22 dari 22 assertion Postman lulus lewat Newman.
+- [Exploratory testing](docs/EXPLORATORY-001.id.md) menghasilkan 9 temuan: 4 sudah diperbaiki
+  dan dijaga tes, 5 temuan keparahan rendah masih terbuka.
+- 1 bug yang sengaja ditanam ([BUG-001](docs/BUG-001.id.md)) direproduksi, dilacak sampai akar
+  masalahnya, dan diuji ulang.
+
 **Teknologi:** Node.js 24 (`node:sqlite`), SQLite, HTML, CSS, JavaScript,
 Playwright Test (TypeScript), Postman, dan GitHub Actions.
 
