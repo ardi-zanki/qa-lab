@@ -3,14 +3,14 @@
 [English](TEST-SUMMARY.md) | **Bahasa Indonesia**
 
 Laporan ini merangkum satu siklus pengujian pada build tertentu. Angkanya berasal dari
-run nyata pada tanggal dan commit di bawah, bukan dari template.
+run nyata pada tanggal dan build di bawah, bukan dari template.
 
 | Item | Nilai |
 | --- | --- |
-| Tanggal | 22 Desember 2026, 09:38 WIB |
-| Build | commit `7537b06`, branch `main` |
+| Tanggal | 22 Desember 2026, 10:30 WIB |
+| Build | Kode aplikasi dari commit `4013812`, branch `main`, dengan tes Playwright yang diperbarui pada siklus ini (lihat *Pemeriksaan efektivitas tes*) |
 | Lingkungan | macOS, Node.js 26.15.1, Chromium dari Playwright 1.66.1, TypeScript 7.1.2, Newman 6.2.3, e2e 0.26.1 |
-| CI | Run GitHub Actions pada commit yang sama lulus: `typecheck`, `check:trace`, `npm test`, `npm run test:postman`, dan `npm run test:e2e` ([run](https://github.com/ardi-zanki/qa-lab/actions/runs/50954446041)). Angka lokal di bawah berasal dari commit ini. |
+| CI | Run GitHub Actions pada `4013812`, sebelum tes diperbarui, lulus: `typecheck`, `check:trace`, `npm test`, `npm run test:postman`, dan `npm run test:e2e` ([run](https://github.com/ardi-zanki/qa-lab/actions/runs/50961553665)). Angka di bawah berasal dari run lokal dan mencakup tes yang diperbarui. |
 | Mode aplikasi | Fixed (utama) dan legacy (hanya untuk reproduksi BUG-001) |
 | Database | SQLite di memori, masa kunci 1,5 detik (`APPROVAL_LOCK_MS`) pada run Playwright |
 
@@ -25,22 +25,24 @@ EXP-09) yang sengaja tidak diperbaiki, lihat bagian *Defect dan temuan*.
 
 | Suite | Perintah | Total | Lulus | Gagal | Durasi |
 | --- | --- | --- | --- | --- | --- |
-| Playwright API | `npm test` | 16 | 16 | 0 | bagian dari run di bawah |
+| Playwright API | `npm test` | 17 | 17 | 0 | bagian dari run di bawah |
 | Playwright UI (Chromium) | `npm test` | 9 | 9 | 0 | bagian dari run di bawah |
-| **Playwright total, mode fixed** | `npm test` | **25** | **25** | **0** | 6,2 detik |
+| **Playwright total, mode fixed** | `npm test` | **26** | **26** | **0** | 6,8 detik |
 | Postman (Newman) | `npm run test:postman` | 11 request, 22 assertion | 22 | 0 | 0,17 detik |
-| e2e, locator dan hybrid putar ulang | `npm run test:e2e` | 6 | 6 | 0 | 3,5 detik |
+| e2e, API, locator, dan hybrid putar ulang | `npm run test:e2e` | 11 | 11 | 0 | 3,5 detik |
 | Playwright, mode legacy, hanya reproduksi | `npm run test:bug` | 2 (hanya `@leading-zero`) | 0 | 2 (diharapkan) | sekitar 2 detik |
-| Playwright, mode legacy, suite penuh | `npx playwright test --config playwright.legacy.config.ts` | 25 | 23 | 2 (diharapkan) | 7,0 detik |
-| e2e, mode legacy | `APPROVAL_LEGACY_BUG=1 npm run test:e2e` | 6 | 4 | 2 (diharapkan) | 23 detik |
+| Playwright, mode legacy, suite penuh | `npx playwright test --config playwright.legacy.config.ts` | 26 | 24 | 2 (diharapkan) | 9,2 detik |
+| e2e, mode legacy | `APPROVAL_LEGACY_BUG=1 npm run test:e2e` | 11 | 8 | 3 (diharapkan) | 26 detik |
 | Pemeriksaan tipe (TypeScript) | `npm run typecheck` | Spec dan config | tanpa error | 0 | 0,5 detik |
 | Konsistensi dokumen | `npm run check:trace` | 18 skenario | 18 | 0 | kurang dari 1 detik |
 
 - Tidak ada tes yang gagal di luar dugaan atau dilewati. Seluruh suite Playwright juga
-  dijalankan dengan `--repeat-each 3`: 75 dari 75 lulus.
-- 25 tes Playwright yang sama dijalankan pada kedua mode aplikasi. Dua kegagalan di mode legacy
+  dijalankan dengan `--repeat-each 3`: 78 dari 78 lulus. Run berulang dan run legacy
+  dijalankan paralel dengan suite lain, jadi durasinya lebih lama daripada jika dijalankan sendiri.
+- 26 tes Playwright yang sama dijalankan pada kedua mode aplikasi. Dua kegagalan di mode legacy
   adalah dua tes `@leading-zero` (QA-05, API dan UI). Itu hasil yang diharapkan: tes tersebut
-  mereproduksi BUG-001 dan lulus pada mode fixed. Dua kegagalan e2e di mode legacy juga QA-05.
+  mereproduksi BUG-001 dan lulus pada mode fixed. Tiga kegagalan e2e di mode legacy juga QA-05
+  (API, locator, hybrid).
 - Suite e2e AI murni (`npm run test:e2e:ai`) memanggil model, sehingga tidak termasuk siklus ini
   maupun CI. Hasil pengukurannya ada di [dokumen perbandingan](E2E-COMPARISON.id.md).
 
@@ -60,7 +62,27 @@ Rincian per skenario ada di [matriks traceability](TRACEABILITY.id.md).
 
 Cakupan per lapisan: 18 dari 18 skenario punya tes Playwright. Lima di antaranya (QA-01, QA-02,
 QA-04, QA-05, QA-06) juga diperiksa di koleksi Postman. Tiga belas dari 18 skenario punya tes API
-langsung, dan sebelas punya tes UI. QA-01, QA-02, dan QA-05 juga ditulis dengan e2e.
+langsung, dan sebelas punya tes UI. Kelima skenario itu juga ditulis dengan e2e,
+dan QA-01, QA-02, serta QA-05 juga ditulis di sana untuk UI.
+
+## Pemeriksaan efektivitas tes
+
+Tes yang lulus belum membuktikan bahwa tes itu akan menangkap bug. Pada siklus ini lima bug
+kecil dimasukkan satu per satu ke salinan sementara aplikasi, lalu suite Playwright dijalankan
+terhadap masing-masing. Empat di antaranya lolos dari 25 tes sebelumnya, padahal perilakunya
+sudah tertulis di rencana pengujian atau kontrak API. Tes kemudian dilengkapi dan pemeriksaan
+diulang.
+
+| Bug yang dimasukkan | Skenario | Sebelum | Sesudah |
+| --- | --- | --- | --- |
+| Formulir mengirim judul yang hanya berisi spasi ke API | QA-13 | Lolos | Tertangkap |
+| Formulir mengirim judul 81 karakter ke API sambil menampilkan peringatan | QA-09 | Lolos | Tertangkap |
+| Formulir mengirim kode enam karakter yang berisi huruf ke API | QA-10 | Lolos | Tertangkap |
+| Hitungan kode salah tidak kembali ke nol setelah kunci berakhir | QA-15 | Lolos | Tertangkap |
+| Permintaan terkunci setelah empat kode salah, bukan tiga (kontrol) | QA-15 | Tertangkap | Tertangkap |
+
+Ini pemeriksaan manual terhadap lima bug pilihan, bukan mutation testing penuh. `check:trace`
+hanya membandingkan ID, jadi tidak bisa menemukan celah seperti ini.
 
 ## Defect dan temuan
 
@@ -110,5 +132,5 @@ npm test
 npm run test:postman
 npm run test:e2e
 npm run test:bug     # dua tes @leading-zero di mode legacy: keduanya gagal, sesuai harapan
-npx playwright test --config playwright.legacy.config.ts   # suite penuh di mode legacy: 23 lulus, 2 gagal
+npx playwright test --config playwright.legacy.config.ts   # suite penuh di mode legacy: 24 lulus, 2 gagal
 ```

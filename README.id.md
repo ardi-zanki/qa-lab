@@ -13,7 +13,7 @@ testing berbasis AI.
 
 **Ringkasan hasil** ([laporan ringkasan hasil tes](docs/TEST-SUMMARY.id.md)):
 
-- 18 skenario tes, semuanya diotomasi dengan Playwright: 25 tes API dan browser, semua lulus.
+- 18 skenario tes, semuanya diotomasi dengan Playwright: 26 tes API dan browser, semua lulus.
 - 22 dari 22 assertion Postman lulus lewat Newman.
 - [Tes locator, hybrid, dan AI dibandingkan](docs/E2E-COMPARISON.id.md) pada tiga skenario:
   tiap cara lulus 30 dari 30 run berulang dan menangkap bug yang ditanam.

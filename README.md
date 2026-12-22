@@ -15,7 +15,7 @@ verify identity, or create electronic signatures.
 
 **Results at a glance** ([test summary report](docs/TEST-SUMMARY.md)):
 
-- 18 test scenarios, all automated with Playwright: 25 API and browser tests, all passing.
+- 18 test scenarios, all automated with Playwright: 26 API and browser tests, all passing.
 - 22 of 22 Postman assertions passing through Newman.
 - [Locator, hybrid, and AI-driven tests compared](docs/E2E-COMPARISON.md) on three scenarios:
   each approach passed 30 of 30 repeated runs and caught the seeded defect.
