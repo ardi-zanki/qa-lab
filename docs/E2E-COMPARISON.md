@@ -92,10 +92,10 @@ confirm that the status is `Approved`. It rejected the claim 5 out of 5 times.
 ```sh
 npm ci
 npx playwright install chromium
-npm run test:e2e                          # modes 1 and 2 (replay only), no model needed
+npm run test:e2e                          # API tests, modes 1 and 2 (replay only), no model
 npm run test:e2e:ai                       # mode 3, needs a Claude Code login
 npm run test:e2e:record                   # record mode 2 again after a UI change
-APPROVAL_LEGACY_BUG=1 npm run test:e2e    # expected: the two QA-05 tests fail
+APPROVAL_LEGACY_BUG=1 npm run test:e2e    # expected: the three QA-05 tests fail
 ```
 
 The npm scripts turn e2e's usage telemetry off. CI runs `npm run test:e2e` only, so it needs

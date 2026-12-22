@@ -41,13 +41,16 @@ sengaja hanya diuji di UI, karena yang diperiksa adalah pesan kesalahan yang hil
 
 ## Tes perbandingan e2e
 
-Tiga skenario juga ditulis dengan e2e dalam tiga cara: [locator](../tests-e2e/locator.e2e.ts), [hybrid](../tests-e2e/hybrid.e2e.ts), [AI](../tests-e2e/ai.e2e.ts). Tes ini ada untuk
-[perbandingan](E2E-COMPARISON.id.md) dan tidak menggantikan tes Playwright di atas. CI
-menjalankan tes locator dan hybrid putar ulang, tidak termasuk AI murni.
-`npm run check:trace` memeriksa bahwa tabel ini cocok dengan nama tes.
+Sebagian skenario juga ditulis dengan e2e: [API](../tests-e2e/api.e2e.ts), [locator](../tests-e2e/locator.e2e.ts), [hybrid](../tests-e2e/hybrid.e2e.ts), [AI](../tests-e2e/ai.e2e.ts). File API mencakup lima skenario yang sama
+dengan koleksi Postman. Tiga file lainnya membandingkan tiga cara menggerakkan UI (lihat
+[perbandingan](E2E-COMPARISON.id.md)). Tidak satu pun menggantikan tes Playwright di atas. CI
+menjalankan semuanya kecuali AI murni. `npm run check:trace` memeriksa bahwa ID di tabel ini
+cocok dengan nama tes.
 
-| ID | Skenario | Locator | Hybrid | AI |
-| --- | --- | --- | --- | --- |
-| QA-01 | Kode valid menyetujui permintaan | ya | ya | ya |
-| QA-02 | Kode salah membiarkan status pending | ya | ya | ya |
-| QA-05 | Kode berawalan nol diterima | ya | ya | ya |
+| ID | Skenario | API | Locator | Hybrid | AI |
+| --- | --- | --- | --- | --- | --- |
+| QA-01 | Kode valid menyetujui permintaan | ya | ya | ya | ya |
+| QA-02 | Kode salah membiarkan status pending | ya | ya | ya | ya |
+| QA-04 | Format kode salah ditolak | ya | | | |
+| QA-05 | Kode berawalan nol diterima | ya | ya | ya | ya |
+| QA-06 | Persetujuan ulang tidak menimpa data | ya | | | |

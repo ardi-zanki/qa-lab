@@ -96,10 +96,10 @@ diminta membenarkan bahwa statusnya `Approved`. Klaim itu ditolak 5 dari 5 kali.
 ```sh
 npm ci
 npx playwright install chromium
-npm run test:e2e                          # cara 1 dan 2 (putar ulang saja), tanpa model
+npm run test:e2e                          # tes API, cara 1 dan 2 (putar ulang), tanpa model
 npm run test:e2e:ai                       # cara 3, perlu login Claude Code
 npm run test:e2e:record                   # rekam ulang cara 2 setelah UI berubah
-APPROVAL_LEGACY_BUG=1 npm run test:e2e    # diharapkan: dua tes QA-05 gagal
+APPROVAL_LEGACY_BUG=1 npm run test:e2e    # diharapkan: tiga tes QA-05 gagal
 ```
 
 Script npm mematikan telemetri e2e. CI hanya menjalankan `npm run test:e2e`, sehingga tidak

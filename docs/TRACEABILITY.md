@@ -40,13 +40,16 @@ disappears.
 
 ## e2e comparison tests
 
-Three scenarios are also written with e2e in three modes: [locator](../tests-e2e/locator.e2e.ts), [hybrid](../tests-e2e/hybrid.e2e.ts), [AI](../tests-e2e/ai.e2e.ts). They exist for the
-[comparison](E2E-COMPARISON.md) and do not replace the Playwright tests above. CI runs the
-locator tests and the replayed hybrid tests, not the AI-only ones. `npm run check:trace`
-checks that this table matches the test titles.
+Some scenarios are also written with e2e: [API](../tests-e2e/api.e2e.ts), [locator](../tests-e2e/locator.e2e.ts), [hybrid](../tests-e2e/hybrid.e2e.ts), [AI](../tests-e2e/ai.e2e.ts). The API file covers the same five
+scenarios as the Postman collection. The other three files compare three ways of driving
+the UI (see the [comparison](E2E-COMPARISON.md)). None of them replace the Playwright tests
+above. CI runs all of them except the AI-only ones. `npm run check:trace` checks that the IDs
+in this table match the test titles.
 
-| ID | Scenario | Locator | Hybrid | AI |
-| --- | --- | --- | --- | --- |
-| QA-01 | A valid code approves the request | yes | yes | yes |
-| QA-02 | A wrong code leaves the request pending | yes | yes | yes |
-| QA-05 | A code with a leading zero is accepted | yes | yes | yes |
+| ID | Scenario | API | Locator | Hybrid | AI |
+| --- | --- | --- | --- | --- | --- |
+| QA-01 | A valid code approves the request | yes | yes | yes | yes |
+| QA-02 | A wrong code leaves the request pending | yes | yes | yes | yes |
+| QA-04 | A wrong code format is rejected | yes | | | |
+| QA-05 | A code with a leading zero is accepted | yes | yes | yes | yes |
+| QA-06 | Sending again does not overwrite data | yes | | | |

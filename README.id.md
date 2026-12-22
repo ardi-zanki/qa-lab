@@ -35,13 +35,13 @@ Playwright Test (TypeScript), e2e, Postman, dan GitHub Actions.
 | --- | --- |
 | Analisis kebutuhan | [User story dan acceptance criteria](docs/REQUIREMENTS.id.md), tiap kriteria dipetakan ke skenario tes |
 | Desain tes berbasis risiko | [Rencana pengujian](docs/TEST-PLAN.id.md) berisi 18 skenario (normal, negatif, pemulihan, edge case, replay, dua tab, layout, batas nilai, konkurensi, batas percobaan, kontrak HTTP) dan [matriks traceability](docs/TRACEABILITY.id.md) yang menghubungkan tiap ID `QA-xx` ke tes otomatis |
-| API testing | [Kontrak API](docs/API.id.md), tes API Playwright, dan [koleksi Postman](postman/Document-Approval-QA.postman_collection.json) dengan assertion pada status, kode error, dan data tersimpan |
+| API testing | [Kontrak API](docs/API.id.md), tes API Playwright, [tes API e2e](tests-e2e/api.e2e.ts), dan [koleksi Postman](postman/Document-Approval-QA.postman_collection.json) dengan assertion pada status, kode error, dan data tersimpan |
 | Otomasi UI | Tes browser Playwright untuk alur persetujuan, validasi form, konflik dua tab, dan layout 390 px |
 | Pelaporan tes | [Laporan ringkasan hasil tes](docs/TEST-SUMMARY.id.md): hasil per suite, cakupan per user story, defect, risiko tersisa, dan keterbatasan |
 | Exploratory testing | [Catatan sesi EXPLORATORY-001](docs/EXPLORATORY-001.id.md): charter, waktu, dan sembilan temuan beserta keparahannya, termasuk tidak adanya batas percobaan kode (diperbaiki, QA-15) dan tiga temuan kontrak API (diperbaiki, QA-16 sampai QA-18) |
 | Investigasi defect | [BUG-001](docs/BUG-001.id.md): kode berawalan nol ditolak. Laporannya memakai trace Playwright untuk memisahkan masalah UI dari masalah server |
 | Testing berbantuan AI | [Perbandingan tes locator, hybrid, dan AI](docs/E2E-COMPARISON.id.md) dengan e2e: kestabilan, deteksi bug, ketahanan terhadap perubahan UI, dan biaya |
-| CI | GitHub Actions menjalankan cek tipe dan traceability, suite Playwright, koleksi Postman (lewat Newman), serta tes e2e locator dan hybrid putar ulang pada setiap push |
+| CI | GitHub Actions menjalankan cek tipe dan traceability, suite Playwright, koleksi Postman (lewat Newman), serta tes e2e API, locator, dan hybrid putar ulang pada setiap push |
 
 ## Studi kasus kode 042731
 
@@ -95,7 +95,7 @@ sqlite3 -header -column var/approval.sqlite \
 ### e2e: locator, hybrid, dan AI
 
 ```sh
-npm run test:e2e      # locator dan hybrid putar ulang, tanpa model
+npm run test:e2e      # API, locator, dan hybrid putar ulang, tanpa model
 npm run test:e2e:ai   # AI murni, perlu login Claude Code dan memakai kuotanya
 ```
 
@@ -139,7 +139,7 @@ menyertakan trace. Mode bug dijalankan terpisah dari workflow regresi normal.
 | --- | --- |
 | `app/` | Server HTTP Node dan tampilan browser |
 | `tests/` | Spec API dan browser Playwright dalam TypeScript, beserta tipe API. Ini suite regresi utama |
-| `tests-e2e/`, `e2e.config.ts` | Tiga skenario yang sama, ditulis dengan alat e2e dalam tiga cara (locator, hybrid, AI) untuk [perbandingan](docs/E2E-COMPARISON.id.md); rekaman untuk putar ulang ada di `.e2e/cache/` |
+| `tests-e2e/`, `e2e.config.ts` | Tes yang ditulis dengan alat e2e: lima skenario API, serta tiga skenario UI dalam tiga cara (locator, hybrid, AI) untuk [perbandingan](docs/E2E-COMPARISON.id.md); rekaman untuk putar ulang ada di `.e2e/cache/` |
 | `postman/` | Koleksi Postman |
 | `scripts/` | Pemeriksa traceability dan penjalan koleksi lewat Newman |
 | `docs/` | Kebutuhan, rencana pengujian, traceability, catatan exploratory, laporan hasil tes, perbandingan cara tes, kontrak API, laporan bug, tangkapan layar |

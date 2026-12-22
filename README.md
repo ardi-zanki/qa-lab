@@ -34,13 +34,13 @@ Playwright Test (TypeScript), e2e, Postman, GitHub Actions.
 | --- | --- |
 | Requirements analysis | [User stories with acceptance criteria](docs/REQUIREMENTS.md), each criterion mapped to a test scenario |
 | Risk-based test design | [Test plan](docs/TEST-PLAN.md) with 18 scenarios (normal, negative, recovery, edge, replay, multi-tab, layout, boundaries, concurrency, attempt limit, HTTP contract) and a [traceability matrix](docs/TRACEABILITY.md) linking each `QA-xx` ID to its automated tests |
-| API testing | [API contract](docs/API.md), Playwright API tests, and a [Postman collection](postman/Document-Approval-QA.postman_collection.json) with assertions on status, error codes, and persisted state |
+| API testing | [API contract](docs/API.md), Playwright API tests, [e2e API tests](tests-e2e/api.e2e.ts), and a [Postman collection](postman/Document-Approval-QA.postman_collection.json) with assertions on status, error codes, and persisted state |
 | UI automation | Playwright browser tests for the approval flow, form validation, two-tab conflicts, and a 390 px layout |
 | Test reporting | [Test summary report](docs/TEST-SUMMARY.md) ([Bahasa Indonesia](docs/TEST-SUMMARY.id.md)): results per suite, coverage per user story, defects, residual risks, and known limits |
 | Exploratory testing | [Session note EXPLORATORY-001](docs/EXPLORATORY-001.md): charter, timing, and nine findings with severity, including a missing attempt limit on the approval code that is now fixed and covered by QA-15, plus three API-contract findings fixed under QA-16 to QA-18 |
 | Defect investigation | [BUG-001](docs/BUG-001.md): a leading-zero code is rejected. The write-up uses a Playwright trace to separate a UI problem from a server problem |
 | AI-assisted testing | [Locator, hybrid, and AI-driven tests compared](docs/E2E-COMPARISON.md) with e2e: stability, bug detection, resilience to a UI change, and cost |
-| CI | GitHub Actions runs type and traceability checks, the Playwright suite, the Postman collection (via Newman), and the e2e locator and replayed hybrid tests on every push |
+| CI | GitHub Actions runs type and traceability checks, the Playwright suite, the Postman collection (via Newman), and the e2e API, locator, and replayed hybrid tests on every push |
 
 ## Case study: code `042731`
 
@@ -72,7 +72,7 @@ npm run typecheck    # type-checks the Playwright specs and configs (TypeScript)
 npm run check:trace  # checks that test plan, test titles and traceability matrix agree
 npm run test:postman # runs the Postman collection with Newman against a temporary app instance
 npm run test:bug     # reproduces BUG-001 in legacy mode; two tests are expected to fail
-npm run test:e2e     # e2e locator and replayed hybrid tests; no model needed
+npm run test:e2e     # e2e API, locator, and replayed hybrid tests; no model needed
 npm run test:e2e:ai  # e2e AI-only tests; needs a Claude Code login and uses its quota
 npm run report       # open the HTML report
 ```
@@ -89,7 +89,7 @@ and uploads a JUnit report.
 | --- | --- |
 | `app/` | Node HTTP server and the browser UI |
 | `tests/` | Playwright API and browser specs in TypeScript, with shared API types. This is the main regression suite |
-| `tests-e2e/`, `e2e.config.ts` | The same three scenarios written with the e2e tool in three modes (locator, hybrid, AI), for [comparison](docs/E2E-COMPARISON.md); recordings for replay are in `.e2e/cache/` |
+| `tests-e2e/`, `e2e.config.ts` | Tests written with the e2e tool: five API scenarios, and three UI scenarios in three modes (locator, hybrid, AI) for [comparison](docs/E2E-COMPARISON.md); recordings for replay are in `.e2e/cache/` |
 | `postman/` | Postman collection |
 | `scripts/` | Traceability check and the helper that runs the collection with Newman |
 | `docs/` | Requirements (user stories and acceptance criteria), test plan, traceability matrix, exploratory session note, test summary report, test approach comparison, API contract, bug report, screenshots |
