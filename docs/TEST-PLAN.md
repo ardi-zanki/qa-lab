@@ -43,6 +43,9 @@ requests or count format errors. QA-16 to QA-18 come from the findings of
 type, and body size. The tests use a 1.5-second lock period (`APPROVAL_LOCK_MS`) so they
 do not have to wait 60 seconds.
 
+QA-01, QA-02, and QA-05 are also written with e2e in three ways, see the
+[comparison](E2E-COMPARISON.md).
+
 Every ID above is used as a prefix of the Playwright test name, for example `[QA-05]`.
 The full mapping to automated tests and the Postman collection is in the
 [traceability matrix](TRACEABILITY.md).

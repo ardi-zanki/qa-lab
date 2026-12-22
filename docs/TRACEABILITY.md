@@ -37,3 +37,16 @@ IDs. CI runs that check before the tests.
 An empty cell means the scenario is not checked at that layer. For example, QA-03 is
 deliberately tested only in the UI, because what is checked is that the error message
 disappears.
+
+## e2e comparison tests
+
+Three scenarios are also written with e2e in three modes: [locator](../tests-e2e/locator.e2e.ts), [hybrid](../tests-e2e/hybrid.e2e.ts), [AI](../tests-e2e/ai.e2e.ts). They exist for the
+[comparison](E2E-COMPARISON.md) and do not replace the Playwright tests above. CI runs the
+locator tests and the replayed hybrid tests, not the AI-only ones. `npm run check:trace`
+checks that this table matches the test titles.
+
+| ID | Scenario | Locator | Hybrid | AI |
+| --- | --- | --- | --- | --- |
+| QA-01 | A valid code approves the request | yes | yes | yes |
+| QA-02 | A wrong code leaves the request pending | yes | yes | yes |
+| QA-05 | A code with a leading zero is accepted | yes | yes | yes |

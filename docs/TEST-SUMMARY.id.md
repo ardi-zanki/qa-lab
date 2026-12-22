@@ -7,17 +7,17 @@ run nyata pada tanggal dan commit di bawah, bukan dari template.
 
 | Item | Nilai |
 | --- | --- |
-| Tanggal | 17 Desember 2026, 09:16 WIB |
-| Build | commit `abff466`, branch `main` |
-| Lingkungan | macOS, Node.js 24.24.0, Chromium dari Playwright 1.66.0, TypeScript 7.0.2, Newman 6.2.3 |
-| CI | Run GitHub Actions pada commit yang sama, `abff466`, lulus: `typecheck`, `check:trace`, `npm test`, dan `npm run test:postman` ([run](https://github.com/ardi-zanki/qa-lab/actions/runs/49957406176)). Angka lokal di bawah berasal dari commit ini. |
+| Tanggal | 22 Desember 2026, 09:38 WIB |
+| Build | commit `7537b06`, branch `main` |
+| Lingkungan | macOS, Node.js 26.15.1, Chromium dari Playwright 1.66.1, TypeScript 7.1.2, Newman 6.2.3, e2e 0.26.1 |
+| CI | Run GitHub Actions pada commit yang sama lulus: `typecheck`, `check:trace`, `npm test`, `npm run test:postman`, dan `npm run test:e2e` ([run](https://github.com/ardi-zanki/qa-lab/actions/runs/50954446041)). Angka lokal di bawah berasal dari commit ini. |
 | Mode aplikasi | Fixed (utama) dan legacy (hanya untuk reproduksi BUG-001) |
-| Database | SQLite di memori, masa kunci 1,5 detik (`APPROVAL_LOCK_MS`) |
+| Database | SQLite di memori, masa kunci 1,5 detik (`APPROVAL_LOCK_MS`) pada run Playwright |
 
 ## Kesimpulan
 
 Lulus untuk tujuan lab ini. Seluruh 18 skenario di [rencana pengujian](TEST-PLAN.id.md)
-memiliki tes otomatis dan lulus pada mode fixed. Tidak ada defect terbuka dengan
+memiliki tes otomatis Playwright dan lulus pada mode fixed. Tidak ada defect terbuka dengan
 keparahan Tinggi atau Sedang. Tersisa lima temuan keparahan Rendah (EXP-05 sampai
 EXP-09) yang sengaja tidak diperbaiki, lihat bagian *Defect dan temuan*.
 
@@ -27,21 +27,22 @@ EXP-09) yang sengaja tidak diperbaiki, lihat bagian *Defect dan temuan*.
 | --- | --- | --- | --- | --- | --- |
 | Playwright API | `npm test` | 16 | 16 | 0 | bagian dari run di bawah |
 | Playwright UI (Chromium) | `npm test` | 9 | 9 | 0 | bagian dari run di bawah |
-| **Playwright total, mode fixed** | `npm test` | **25** | **25** | **0** | 6,3 detik |
-| Postman (Newman) | `npm run test:postman` | 11 request, 22 assertion | 22 | 0 | 0,16 detik |
-| Playwright, mode legacy, hanya reproduksi | `npm run test:bug` | 2 (hanya `@leading-zero`) | 0 | 2 (diharapkan) | 1,5 detik |
-| Playwright, mode legacy, suite penuh | `npx playwright test --config playwright.legacy.config.ts` | 25 | 23 | 2 (diharapkan) | 6,4 detik |
+| **Playwright total, mode fixed** | `npm test` | **25** | **25** | **0** | 6,2 detik |
+| Postman (Newman) | `npm run test:postman` | 11 request, 22 assertion | 22 | 0 | 0,17 detik |
+| e2e, locator dan hybrid putar ulang | `npm run test:e2e` | 6 | 6 | 0 | 3,5 detik |
+| Playwright, mode legacy, hanya reproduksi | `npm run test:bug` | 2 (hanya `@leading-zero`) | 0 | 2 (diharapkan) | sekitar 2 detik |
+| Playwright, mode legacy, suite penuh | `npx playwright test --config playwright.legacy.config.ts` | 25 | 23 | 2 (diharapkan) | 7,0 detik |
+| e2e, mode legacy | `APPROVAL_LEGACY_BUG=1 npm run test:e2e` | 6 | 4 | 2 (diharapkan) | 23 detik |
 | Pemeriksaan tipe (TypeScript) | `npm run typecheck` | Spec dan config | tanpa error | 0 | 0,5 detik |
 | Konsistensi dokumen | `npm run check:trace` | 18 skenario | 18 | 0 | kurang dari 1 detik |
 
-- Tidak ada tes yang flaky atau dilewati. Seluruh suite Playwright dijalankan berulang
-  (`--repeat-each 2`, tiga kali) setelah fitur batas percobaan ditambahkan dan tetap
-  stabil. Spec dan config kemudian dikonversi ke TypeScript, dan suite dijalankan ulang untuk
-  laporan ini dengan hasil yang sama.
-- Tes yang sama (25) dijalankan pada kedua mode aplikasi. Dua kegagalan di mode legacy adalah
-  dua tes `@leading-zero` (QA-05, API dan UI). Itu hasil yang diharapkan: tes tersebut
-  mereproduksi BUG-001 dan lulus pada mode fixed. `npm run test:bug` hanya menjalankan dua tes
-  itu. Run suite penuh menunjukkan 23 tes lainnya tidak terpengaruh cacat yang ditanam.
+- Tidak ada tes yang gagal di luar dugaan atau dilewati. Seluruh suite Playwright juga
+  dijalankan dengan `--repeat-each 3`: 75 dari 75 lulus.
+- 25 tes Playwright yang sama dijalankan pada kedua mode aplikasi. Dua kegagalan di mode legacy
+  adalah dua tes `@leading-zero` (QA-05, API dan UI). Itu hasil yang diharapkan: tes tersebut
+  mereproduksi BUG-001 dan lulus pada mode fixed. Dua kegagalan e2e di mode legacy juga QA-05.
+- Suite e2e AI murni (`npm run test:e2e:ai`) memanggil model, sehingga tidak termasuk siklus ini
+  maupun CI. Hasil pengukurannya ada di [dokumen perbandingan](E2E-COMPARISON.id.md).
 
 ## Cakupan terhadap kebutuhan
 
@@ -59,7 +60,7 @@ Rincian per skenario ada di [matriks traceability](TRACEABILITY.id.md).
 
 Cakupan per lapisan: 18 dari 18 skenario punya tes Playwright. Lima di antaranya (QA-01, QA-02,
 QA-04, QA-05, QA-06) juga diperiksa di koleksi Postman. Tiga belas dari 18 skenario punya tes API
-langsung, dan sebelas punya tes UI.
+langsung, dan sebelas punya tes UI. QA-01, QA-02, dan QA-05 juga ditulis dengan e2e.
 
 ## Defect dan temuan
 
@@ -84,8 +85,8 @@ Detail EXP-01 sampai EXP-09 ada di [EXPLORATORY-001](EXPLORATORY-001.id.md), dan
 - **Satu browser.** UI hanya diuji di Chromium. Firefox, WebKit, dan perangkat nyata belum dicakup.
 - **Tanpa aksesibilitas dan performa.** Tidak ada pemeriksaan pembaca layar, kontras, atau beban.
 - **Masa kunci default belum dijalankan otomatis.** Tes memakai masa kunci 1,5 detik agar cepat.
-  Nilai default 60 detik hanya dicek manual satu kali: header `Retry-After: 60` muncul pada
-  permintaan terkunci.
+  Nilai default 60 detik dicek manual pada build ini: permintaan terkunci menghasilkan `429`
+  dengan `Retry-After: 60`.
 - **Tes konkurensi bersifat regresi.** Kode server membaca dan memperbarui status secara
   sinkron dalam satu proses Node.js, jadi tes QA-14 menjaga perilaku yang benar tetapi tidak
   membuktikan keamanan di bawah banyak proses atau database bersama.
@@ -93,6 +94,8 @@ Detail EXP-01 sampai EXP-09 ada di [EXPLORATORY-001](EXPLORATORY-001.id.md), dan
   Lab ini menguji aturan bisnis, bukan keamanan produksi.
 - **Sesi exploratory singkat dan berbasis skrip.** Eksplorasi manual yang lebih panjang
   kemungkinan menemukan hal lain.
+- **Langkah e2e yang direkam bergantung pada UI.** Kontrol yang diganti namanya membuat
+  `npm run test:e2e` gagal sampai suite hybrid direkam ulang.
 - **Peringatan audit pada dependensi dev.** Newman 6.2.3 membawa 20 peringatan `npm audit`
   pada dependensi transitifnya (termasuk satu critical). `npm audit --omit=dev` menghasilkan
   0 temuan. Alat ini hanya menjalankan koleksi milik sendiri terhadap `127.0.0.1`.
@@ -105,6 +108,7 @@ npx playwright install chromium
 npm run check:trace
 npm test
 npm run test:postman
+npm run test:e2e
 npm run test:bug     # dua tes @leading-zero di mode legacy: keduanya gagal, sesuai harapan
 npx playwright test --config playwright.legacy.config.ts   # suite penuh di mode legacy: 23 lulus, 2 gagal
 ```

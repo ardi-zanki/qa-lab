@@ -7,7 +7,8 @@
 A personal QA portfolio project. It tests a small document approval flow in which a
 request moves from `pending` to `approved` once the correct six-digit code is submitted.
 The application is deliberately small so the testing work is the point: risk analysis,
-test design, API and browser automation, and defect investigation.
+test design, API and browser automation, defect investigation, and a measured comparison with
+AI-driven testing.
 
 All data and codes are synthetic fixtures. The app does not handle real documents,
 verify identity, or create electronic signatures.
@@ -16,12 +17,14 @@ verify identity, or create electronic signatures.
 
 - 18 test scenarios, all automated with Playwright: 25 API and browser tests, all passing.
 - 22 of 22 Postman assertions passing through Newman.
+- [Locator, hybrid, and AI-driven tests compared](docs/E2E-COMPARISON.md) on three scenarios:
+  each approach passed 30 of 30 repeated runs and caught the seeded defect.
 - [Exploratory testing](docs/EXPLORATORY-001.md) raised 9 findings: 4 fixed and covered by
   tests, 5 low-severity ones still open.
 - 1 seeded defect ([BUG-001](docs/BUG-001.md)) reproduced, traced to its root cause, and retested.
 
 **Stack:** Node.js 26 (`node:sqlite`), SQLite, plain HTML/CSS/JavaScript,
-Playwright Test (TypeScript), Postman, GitHub Actions.
+Playwright Test (TypeScript), e2e, Postman, GitHub Actions.
 
 ![Document Approval QA Lab with the request creation form](docs/images/app-preview.png)
 
@@ -37,7 +40,7 @@ Playwright Test (TypeScript), Postman, GitHub Actions.
 | Exploratory testing | [Session note EXPLORATORY-001](docs/EXPLORATORY-001.md): charter, timing, and nine findings with severity, including a missing attempt limit on the approval code that is now fixed and covered by QA-15, plus three API-contract findings fixed under QA-16 to QA-18 |
 | Defect investigation | [BUG-001](docs/BUG-001.md): a leading-zero code is rejected. The write-up uses a Playwright trace to separate a UI problem from a server problem |
 | AI-assisted testing | [Locator, hybrid, and AI-driven tests compared](docs/E2E-COMPARISON.md) with e2e: stability, bug detection, resilience to a UI change, and cost |
-| CI | GitHub Actions runs the Playwright suite and the Postman collection (via Newman) on every push |
+| CI | GitHub Actions runs type and traceability checks, the Playwright suite, the Postman collection (via Newman), and the e2e locator and replayed hybrid tests on every push |
 
 ## Case study: code `042731`
 
@@ -69,6 +72,8 @@ npm run typecheck    # type-checks the Playwright specs and configs (TypeScript)
 npm run check:trace  # checks that test plan, test titles and traceability matrix agree
 npm run test:postman # runs the Postman collection with Newman against a temporary app instance
 npm run test:bug     # reproduces BUG-001 in legacy mode; two tests are expected to fail
+npm run test:e2e     # e2e locator and replayed hybrid tests; no model needed
+npm run test:e2e:ai  # e2e AI-only tests; needs a Claude Code login and uses its quota
 npm run report       # open the HTML report
 ```
 
@@ -83,11 +88,11 @@ and uploads a JUnit report.
 | Path | Contents |
 | --- | --- |
 | `app/` | Node HTTP server and the browser UI |
-| `tests/` | Playwright API and browser specs in TypeScript, with shared API types |
-| `tests-e2e/`, `e2e.config.ts` | e2e suites in three modes (locator, hybrid, AI); recordings for replay are in `.e2e/cache/` |
+| `tests/` | Playwright API and browser specs in TypeScript, with shared API types. This is the main regression suite |
+| `tests-e2e/`, `e2e.config.ts` | The same three scenarios written with the e2e tool in three modes (locator, hybrid, AI), for [comparison](docs/E2E-COMPARISON.md); recordings for replay are in `.e2e/cache/` |
 | `postman/` | Postman collection |
-| `scripts/` | Helper that runs the collection with Newman |
-| `docs/` | Requirements (user stories and acceptance criteria), test plan, traceability matrix, exploratory session note, test summary report, API contract, bug report, screenshots |
+| `scripts/` | Traceability check and the helper that runs the collection with Newman |
+| `docs/` | Requirements (user stories and acceptance criteria), test plan, traceability matrix, exploratory session note, test summary report, test approach comparison, API contract, bug report, screenshots |
 | `.github/workflows/qa.yml` | CI pipeline |
 
 Every document in `docs/` is available in English and in Indonesian (`*.id.md`). The

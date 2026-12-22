@@ -44,6 +44,9 @@ temuan [EXPLORATORY-001](EXPLORATORY-001.id.md) dan menjaga kontrak HTTP: metode
 tipe konten, dan ukuran body. Tes memakai masa kunci
 1,5 detik (`APPROVAL_LOCK_MS`) supaya tidak menunggu 60 detik.
 
+QA-01, QA-02, dan QA-05 juga ditulis dengan e2e dalam tiga cara, lihat
+[dokumen perbandingan](E2E-COMPARISON.id.md).
+
 Setiap ID di atas dipakai sebagai awalan nama tes Playwright, misalnya
 `[QA-05]`. Pemetaan lengkap ke tes otomatis dan koleksi Postman ada di
 [matriks traceability](TRACEABILITY.id.md).

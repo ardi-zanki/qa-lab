@@ -7,17 +7,17 @@ run on the date and commit below, not from a template.
 
 | Item | Value |
 | --- | --- |
-| Date | 17 December 2026, 09:16 WIB |
-| Build | commit `abff466`, branch `main` |
-| Environment | macOS, Node.js 24.24.0, Chromium from Playwright 1.66.0, TypeScript 7.0.2, Newman 6.2.3 |
-| CI | GitHub Actions run on the same commit `abff466` passed: `typecheck`, `check:trace`, `npm test`, and `npm run test:postman` ([run](https://github.com/ardi-zanki/qa-lab/actions/runs/49957406176)). The local numbers below come from this commit. |
+| Date | 22 December 2026, 09:38 WIB |
+| Build | commit `7537b06`, branch `main` |
+| Environment | macOS, Node.js 26.15.1, Chromium from Playwright 1.66.1, TypeScript 7.1.2, Newman 6.2.3, e2e 0.26.1 |
+| CI | GitHub Actions run on the same commit passed: `typecheck`, `check:trace`, `npm test`, `npm run test:postman`, and `npm run test:e2e` ([run](https://github.com/ardi-zanki/qa-lab/actions/runs/50954446041)). The local numbers below come from this commit. |
 | App mode | Fixed (main) and legacy (only to reproduce BUG-001) |
-| Database | In-memory SQLite, lock period 1.5 seconds (`APPROVAL_LOCK_MS`) |
+| Database | In-memory SQLite, lock period 1.5 seconds (`APPROVAL_LOCK_MS`) in the Playwright runs |
 
 ## Conclusion
 
 Pass for the purpose of this lab. All 18 scenarios in the [test plan](TEST-PLAN.md) have
-automated tests and pass in fixed mode. There are no open defects of High or Medium
+automated Playwright tests and pass in fixed mode. There are no open defects of High or Medium
 severity. Five Low-severity findings remain (EXP-05 to EXP-09) and were left unfixed on
 purpose; see *Defects and findings*.
 
@@ -27,20 +27,22 @@ purpose; see *Defects and findings*.
 | --- | --- | --- | --- | --- | --- |
 | Playwright API | `npm test` | 16 | 16 | 0 | part of the run below |
 | Playwright UI (Chromium) | `npm test` | 9 | 9 | 0 | part of the run below |
-| **Playwright total, fixed mode** | `npm test` | **25** | **25** | **0** | 6.3 s |
-| Postman (Newman) | `npm run test:postman` | 11 requests, 22 assertions | 22 | 0 | 0.16 s |
-| Playwright, legacy mode, reproduction only | `npm run test:bug` | 2 (`@leading-zero` only) | 0 | 2 (expected) | 1.5 s |
-| Playwright, legacy mode, full suite | `npx playwright test --config playwright.legacy.config.ts` | 25 | 23 | 2 (expected) | 6.4 s |
+| **Playwright total, fixed mode** | `npm test` | **25** | **25** | **0** | 6.2 s |
+| Postman (Newman) | `npm run test:postman` | 11 requests, 22 assertions | 22 | 0 | 0.17 s |
+| e2e, locator and replayed hybrid | `npm run test:e2e` | 6 | 6 | 0 | 3.5 s |
+| Playwright, legacy mode, reproduction only | `npm run test:bug` | 2 (`@leading-zero` only) | 0 | 2 (expected) | about 2 s |
+| Playwright, legacy mode, full suite | `npx playwright test --config playwright.legacy.config.ts` | 25 | 23 | 2 (expected) | 7.0 s |
+| e2e, legacy mode | `APPROVAL_LEGACY_BUG=1 npm run test:e2e` | 6 | 4 | 2 (expected) | 23 s |
 | Type check (TypeScript) | `npm run typecheck` | Specs and configs | no errors | 0 | 0.5 s |
 | Document consistency | `npm run check:trace` | 18 scenarios | 18 | 0 | under 1 s |
 
-- No test is flaky or skipped. After the attempt limit was added, the whole Playwright suite
-  was run repeatedly (`--repeat-each 2`, three times) and stayed stable. The specs and configs
-  were later converted to TypeScript, and the suite was rerun for this report with the same results.
-- The same 25 tests run against both app modes. The two failures in legacy mode are the two
-  `@leading-zero` tests (QA-05, API and UI). This is the expected result: those tests reproduce
-  BUG-001 and pass in fixed mode. `npm run test:bug` runs only those two tests. The full-suite
-  run shows that the other 23 tests are unaffected by the seeded defect.
+- No test failed unexpectedly or was skipped. The whole Playwright suite was also run with
+  `--repeat-each 3`: 75 of 75 passed.
+- The same 25 Playwright tests run against both app modes. The two failures in legacy mode are
+  the two `@leading-zero` tests (QA-05, API and UI). This is the expected result: those tests
+  reproduce BUG-001 and pass in fixed mode. The two e2e failures in legacy mode are also QA-05.
+- The AI-only e2e suite (`npm run test:e2e:ai`) calls a model and is not part of this cycle or
+  of CI. Its measurements are in the [comparison](E2E-COMPARISON.md).
 
 ## Coverage against requirements
 
@@ -58,7 +60,8 @@ Per-scenario detail is in the [traceability matrix](TRACEABILITY.md).
 
 Coverage per layer: 18 of 18 scenarios have a Playwright test. Five of them (QA-01, QA-02,
 QA-04, QA-05, QA-06) are also checked in the Postman collection. Thirteen of the 18 scenarios
-have a direct API test, and eleven have a UI test.
+have a direct API test, and eleven have a UI test. QA-01, QA-02, and QA-05 are also written
+with e2e.
 
 ## Defects and findings
 
@@ -83,13 +86,16 @@ the [bug report](BUG-001.md).
 - **One browser.** The UI is tested in Chromium only. Firefox, WebKit, and real devices are not covered.
 - **No accessibility or performance testing.** There are no screen reader, contrast, or load checks.
 - **The default lock period is not run automatically.** Tests use a 1.5-second lock so they stay fast.
-  The 60-second default was checked by hand once: a locked request returned `Retry-After: 60`.
+  The 60-second default was checked by hand on this build: a locked request returned
+  `429` with `Retry-After: 60`.
 - **The concurrency test is a regression test.** The server reads and updates the status
   synchronously inside one Node.js process, so QA-14 protects the correct behavior but does not
   prove safety under multiple processes or a shared database.
 - **No authentication.** The approval code is a fixed fixture that the UI even displays. The lab
   tests business rules, not production security.
 - **The exploratory session was short and script-based.** A longer manual session would likely find more.
+- **Recorded e2e steps depend on the UI.** A renamed control makes `npm run test:e2e` fail until
+  the hybrid suite is recorded again.
 - **Audit warnings in dev dependencies.** Newman 6.2.3 brings 20 `npm audit` warnings in its
   transitive dependencies (one of them critical). `npm audit --omit=dev` reports 0 findings. The
   tool only runs the project's own collection against `127.0.0.1`.
@@ -102,6 +108,7 @@ npx playwright install chromium
 npm run check:trace
 npm test
 npm run test:postman
+npm run test:e2e
 npm run test:bug     # the two @leading-zero tests in legacy mode: both fail, as expected
 npx playwright test --config playwright.legacy.config.ts   # full suite in legacy mode: 23 pass, 2 fail
 ```
