@@ -43,7 +43,7 @@ for (const id of matrixIds) {
 
 // The English and Indonesian versions of each document must mention the same IDs.
 const idPattern = /\b(?:QA|EXP|US|AC|BUG)-\d+(?:\.\d+)?\b/g;
-for (const name of ['API', 'BUG-001', 'EXPLORATORY-001', 'REQUIREMENTS', 'TEST-PLAN', 'TRACEABILITY', 'TEST-SUMMARY']) {
+for (const name of ['API', 'BUG-001', 'EXPLORATORY-001', 'REQUIREMENTS', 'TEST-PLAN', 'TRACEABILITY', 'TEST-SUMMARY', 'E2E-COMPARISON']) {
   const english = new Set(read(`docs/${name}.md`).match(idPattern));
   const indonesian = new Set(read(`docs/${name}.id.md`).match(idPattern));
   for (const id of english) {

@@ -24,6 +24,12 @@ Playwright Test (TypeScript), Postman, dan GitHub Actions.
 
 ![Tampilan aplikasi dengan permintaan Purchase request berstatus Approved dan waktu persetujuan WIB](docs/images/approved-state.png)
 
+## Perbandingan cara tes dengan AI
+
+Selain Playwright, tiga skenario ditulis dengan [e2e](https://e2e.com/) dalam tiga cara: locator,
+hybrid (locator dan AI), dan AI murni. Hasil pengukuran kestabilan, deteksi bug, ketahanan
+terhadap perubahan UI, dan biaya ada di [dokumen perbandingan](docs/E2E-COMPARISON.id.md).
+
 ## Studi kasus kode 042731
 
 1. **Risiko.** Kode yang valid harus bisa menyetujui permintaan. Kode yang salah harus membiarkan status tetap `pending`.

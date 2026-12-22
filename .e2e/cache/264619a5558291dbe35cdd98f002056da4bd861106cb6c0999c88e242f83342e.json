@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-22T02:03:14.564Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "type",
+        "summary": "type \"999999\" into textbox \"Approval code\" in \"Purchase request\"",
+        "target": {
+          "role": "textbox",
+          "name": "Approval code",
+          "within": "Purchase request"
+        },
+        "value": "999999"
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Approve document\" in \"Purchase request\"",
+        "target": {
+          "role": "button",
+          "name": "Approve document",
+          "within": "Purchase request"
+        }
+      }
+    ],
+    "executor": {
+      "name": "claude-code",
+      "version": "1"
+    },
+    "recordedFor": {
+      "testId": "tests-e2e/hybrid.e2e.ts::%5BQA-02%5D%20hybrid%3A%20a%20wrong%20code%20leaves%20the%20request%20pending",
+      "targetId": "web",
+      "instructionDigest": "98c0d973400dc829b0d3222a365cba511d5d76fbbae119283b2c060478e21ede",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "summary": "Entered 999999 and pressed Approve document once. The app responded with \"Last attempt: Failed\" and the alert \"The approval code is incorrect.\" The status is still Pending.",
+    "startPath": "/?request=2",
+    "endPath": "/?request=2",
+    "endAnchors": [
+      {
+        "role": "alert",
+        "name": "The approval code is incorrect."
+      },
+      {
+        "text": "Last attempt: Failed"
+      },
+      {
+        "role": "textbox",
+        "name": "Approval code",
+        "value": "999999"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "textbox",
+        "name": "Approval code"
+      }
+    ],
+    "endWaitMs": 13967,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "174eca131affb6d1f4915f41a21ac4ab4a299ed12fbb89ef209e88de7ecfccd9",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "f9f49ed79c2662c7f6e0522da33af26cd0588919fce8b674530ba7c83e5d217c",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

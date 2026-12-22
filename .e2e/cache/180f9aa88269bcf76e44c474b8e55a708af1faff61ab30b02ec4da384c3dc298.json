@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-22T02:03:22.396Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "type",
+        "summary": "type \"042731\" into textbox \"Approval code\" in \"Purchase request\"",
+        "target": {
+          "role": "textbox",
+          "name": "Approval code",
+          "within": "Purchase request"
+        },
+        "value": "042731"
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Approve document\" in \"Purchase request\"",
+        "target": {
+          "role": "button",
+          "name": "Approve document",
+          "within": "Purchase request"
+        }
+      }
+    ],
+    "executor": {
+      "name": "claude-code",
+      "version": "1"
+    },
+    "recordedFor": {
+      "testId": "tests-e2e/hybrid.e2e.ts::%5BQA-05%5D%20hybrid%3A%20a%20code%20with%20a%20leading%20zero%20is%20accepted",
+      "targetId": "web",
+      "instructionDigest": "a81a6895dcfa29367c387f45f5c8709b22bd0f0ad272e3ede0cbd8196bd8fc3d",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "summary": "Entered approval code 042731 and tapped Approve document. Status now reads \"Status: Approved\", with \"Approved at: 22 Dec 2026, 09:03 WIB\" shown.",
+    "startPath": "/?request=3",
+    "endPath": "/?request=3",
+    "endAnchors": [
+      {
+        "role": "status",
+        "name": "Status: Approved"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "status",
+        "name": "Status: Pending"
+      },
+      {
+        "text": "Demo code: 042731"
+      },
+      {
+        "text": "Approval code"
+      },
+      {
+        "role": "textbox",
+        "name": "Approval code"
+      },
+      {
+        "role": "button",
+        "name": "Approve document"
+      }
+    ],
+    "endWaitMs": 13566,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "174eca131affb6d1f4915f41a21ac4ab4a299ed12fbb89ef209e88de7ecfccd9",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "f9f49ed79c2662c7f6e0522da33af26cd0588919fce8b674530ba7c83e5d217c",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

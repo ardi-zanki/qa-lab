@@ -36,6 +36,7 @@ Playwright Test (TypeScript), Postman, GitHub Actions.
 | Test reporting | [Test summary report](docs/TEST-SUMMARY.md) ([Bahasa Indonesia](docs/TEST-SUMMARY.id.md)): results per suite, coverage per user story, defects, residual risks, and known limits |
 | Exploratory testing | [Session note EXPLORATORY-001](docs/EXPLORATORY-001.md): charter, timing, and nine findings with severity, including a missing attempt limit on the approval code that is now fixed and covered by QA-15, plus three API-contract findings fixed under QA-16 to QA-18 |
 | Defect investigation | [BUG-001](docs/BUG-001.md): a leading-zero code is rejected. The write-up uses a Playwright trace to separate a UI problem from a server problem |
+| AI-assisted testing | [Locator, hybrid, and AI-driven tests compared](docs/E2E-COMPARISON.md) with e2e: stability, bug detection, resilience to a UI change, and cost |
 | CI | GitHub Actions runs the Playwright suite and the Postman collection (via Newman) on every push |
 
 ## Case study: code `042731`
@@ -83,6 +84,7 @@ and uploads a JUnit report.
 | --- | --- |
 | `app/` | Node HTTP server and the browser UI |
 | `tests/` | Playwright API and browser specs in TypeScript, with shared API types |
+| `tests-e2e/`, `e2e.config.ts` | e2e suites in three modes (locator, hybrid, AI); recordings for replay are in `.e2e/cache/` |
 | `postman/` | Postman collection |
 | `scripts/` | Helper that runs the collection with Newman |
 | `docs/` | Requirements (user stories and acceptance criteria), test plan, traceability matrix, exploratory session note, test summary report, API contract, bug report, screenshots |

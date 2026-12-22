@@ -5,3 +5,5 @@ var/
 .DS_Store
 playwright-report-legacy/
 newman-report/
+.e2e/*
+!.e2e/cache/
