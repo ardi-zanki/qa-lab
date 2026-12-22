@@ -87,6 +87,14 @@ import it while the app is running and use the Collection Runner from start to f
 or run `npm run test:postman` to do the same from the command line. CI runs that command
 and uploads a JUnit report.
 
+To check the state saved by a manual run, query the SQLite file from the project folder and
+match the ID with the `POST /api/requests` response:
+
+```sh
+sqlite3 -header -column var/approval.sqlite \
+  'SELECT id, fixture, status, approved_at FROM approval_requests ORDER BY id;'
+```
+
 ## Repository layout
 
 | Path | Contents |
