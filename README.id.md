@@ -53,6 +53,10 @@ Playwright Test (TypeScript), e2e, Postman, dan GitHub Actions.
 
 ![Playwright Trace Viewer menampilkan request persetujuan kode 042731 dan respons HTTP 422 pada mode legacy](docs/images/leading-zero-trace.png)
 
+Isi request pada trace yang sama, dengan nol di depan masih utuh:
+
+![Panel Network pada trace menampilkan isi request dengan kode "042731" sebagai teks](docs/images/leading-zero-payload.png)
+
 Lihat [laporan BUG-001](docs/BUG-001.id.md) dan [rencana pengujian](docs/TEST-PLAN.id.md) untuk langkah reproduksi dan hasil yang diharapkan.
 
 ## Menjalankan proyek

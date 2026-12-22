@@ -59,6 +59,10 @@ treats it as an exercise, not as a bug found in production.
 
 ![Playwright trace showing HTTP 422 for code 042731 in legacy mode](docs/images/leading-zero-trace.png)
 
+The request body in the same trace, with the leading zero intact:
+
+![Network panel of the trace showing the request body with code "042731" as a string](docs/images/leading-zero-payload.png)
+
 ## Run it
 
 Requires Node.js 26 or later.
