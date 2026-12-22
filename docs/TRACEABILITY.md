@@ -27,9 +27,9 @@ IDs. CI runs that check before the tests.
 | QA-10 | Code validation in the UI | | shows an error for a wrong code and lets the user retry | |
 | QA-11 | Malformed JSON and unsupported fixture | rejects malformed JSON and unsupported fixtures | | |
 | QA-12 | Unknown IDs and routes | returns not found for unknown requests and routes | | |
-| QA-13 | Title length boundaries | accepts titles at the minimum and maximum lengths; rejects empty, whitespace-only, and overlong titles | blocks an empty title in the form; creates a request with a one-character title | |
+| QA-13 | Title length boundaries | accepts titles at the minimum and maximum lengths; rejects empty, whitespace-only, and overlong titles | blocks empty and whitespace-only titles in the form; creates a request with a one-character title | |
 | QA-14 | Two simultaneous approvals | allows only one of two simultaneous approvals | synchronizes two tabs after simultaneous approval attempts | |
-| QA-15 | Attempt limit and 429 lock | locks a request after three wrong codes and unlocks it after the lock period; counts only wrong codes of valid format, and only for the same request; an already approved request reports 409, not 429 | shows a lock message after three wrong codes and recovers when the lock ends | |
+| QA-15 | Attempt limit and 429 lock | locks a request after three wrong codes and unlocks it after the lock period; counts only wrong codes of valid format, and only for the same request; starts counting from zero again after a lock ends; an already approved request reports 409, not 429 | shows a lock message after three wrong codes and recovers when the lock ends | |
 | QA-16 | HTTP method does not match (405) | answers 405 with an Allow header when the method does not match the route | | |
 | QA-17 | Content-Type other than JSON (415) | accepts only application/json request bodies | | |
 | QA-18 | Body over 1024 bytes (413) | rejects request bodies larger than 1024 bytes | | |

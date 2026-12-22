@@ -191,6 +191,22 @@ test('[QA-15] counts only wrong codes of valid format, and only for the same req
   expect((await approve(request, otherUrl, '123456')).status()).toBe(200);
 });
 
+test('[QA-15] starts counting from zero again after a lock ends', async ({ request }) => {
+  const url = await createRequest(request);
+  for (let attempt = 0; attempt < 3; attempt += 1) await approve(request, url, '999999');
+  expect((await approve(request, url, '999999')).status()).toBe(429);
+
+  // The first wrong code accepted after the lock is number one of a new count.
+  await expect.poll(
+    async () => (await approve(request, url, '999999')).status(),
+    { timeout: 5_000, intervals: [250] },
+  ).toBe(422);
+
+  // The second wrong code is still below the limit, so the correct code is not locked out.
+  expect((await approve(request, url, '999999')).status()).toBe(422);
+  expect((await approve(request, url, '123456')).status()).toBe(200);
+});
+
 test('[QA-15] an already approved request reports 409, not 429', async ({ request }) => {
   const url = await createRequest(request);
   expect((await approve(request, url, '123456')).status()).toBe(200);

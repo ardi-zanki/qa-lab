@@ -29,9 +29,9 @@ pemeriksaan itu sebelum tes.
 | QA-10 | Validasi kode di UI | | shows an error for a wrong code and lets the user retry | |
 | QA-11 | JSON rusak dan fixture tidak didukung | rejects malformed JSON and unsupported fixtures | | |
 | QA-12 | ID dan rute tidak dikenal | returns not found for unknown requests and routes | | |
-| QA-13 | Batas panjang judul | accepts titles at the minimum and maximum lengths; rejects empty, whitespace-only, and overlong titles | blocks an empty title in the form; creates a request with a one-character title | |
+| QA-13 | Batas panjang judul | accepts titles at the minimum and maximum lengths; rejects empty, whitespace-only, and overlong titles | blocks empty and whitespace-only titles in the form; creates a request with a one-character title | |
 | QA-14 | Dua persetujuan bersamaan | allows only one of two simultaneous approvals | synchronizes two tabs after simultaneous approval attempts | |
-| QA-15 | Batas percobaan dan kunci 429 | locks a request after three wrong codes and unlocks it after the lock period; counts only wrong codes of valid format, and only for the same request; an already approved request reports 409, not 429 | shows a lock message after three wrong codes and recovers when the lock ends | |
+| QA-15 | Batas percobaan dan kunci 429 | locks a request after three wrong codes and unlocks it after the lock period; counts only wrong codes of valid format, and only for the same request; starts counting from zero again after a lock ends; an already approved request reports 409, not 429 | shows a lock message after three wrong codes and recovers when the lock ends | |
 | QA-16 | Metode HTTP tidak sesuai (405) | answers 405 with an Allow header when the method does not match the route | | |
 | QA-17 | Content-Type selain JSON (415) | accepts only application/json request bodies | | |
 | QA-18 | Body lebih dari 1024 byte (413) | rejects request bodies larger than 1024 bytes | | |

@@ -18,23 +18,36 @@ async function submitCode(page: Page, code: string) {
   return approvalResponse;
 }
 
-test('[QA-13] blocks an empty title in the form', async ({ page }) => {
+// Records every POST whose path ends with the given suffix, so a test can prove none was sent.
+function trackPosts(page: Page, pathSuffix: string) {
+  const posts: string[] = [];
+  page.on('request', request => {
+    if (request.method() === 'POST' && request.url().endsWith(pathSuffix)) posts.push(request.postData() ?? '');
+  });
+  return posts;
+}
+
+test('[QA-13] blocks empty and whitespace-only titles in the form', async ({ page }) => {
   await page.goto('/');
   const titleInput = page.getByLabel('Document title');
-  let createRequests = 0;
-  page.on('request', request => {
-    if (request.method() === 'POST' && request.url().endsWith('/api/requests')) {
-      createRequests += 1;
-    }
-  });
+  const createPosts = trackPosts(page, '/api/requests');
 
+  for (const title of ['', '   ']) {
+    await titleInput.fill(title);
+    await page.getByRole('button', { name: 'Create request' }).click();
+
+    await expect(page.locator('#title-error')).toHaveText('Enter a document title.');
+    await expect(titleInput).toBeFocused();
+    expect(await titleInput.evaluate((input: HTMLInputElement) => input.validity.valueMissing)).toBe(title === '');
+    await expect(titleInput).toHaveValue(title);
+    await expect(page.locator('#request')).toBeHidden();
+  }
+
+  // A valid title then sends exactly one request, so the blocked titles sent none.
+  await titleInput.fill('Purchase request');
   await page.getByRole('button', { name: 'Create request' }).click();
-
-  await expect(titleInput).toBeFocused();
-  expect(await titleInput.evaluate((input: HTMLInputElement) => input.validity.valueMissing)).toBe(true);
-  await expect(page.locator('#title-error')).toHaveText('Enter a document title.');
-  expect(createRequests).toBe(0);
-  await expect(page.locator('#request')).toBeHidden();
+  await expect(page.getByRole('status')).toHaveText('Status: Pending');
+  expect(createPosts).toHaveLength(1);
 });
 
 test('[QA-13] creates a request with a one-character title', async ({ page }) => {
@@ -60,16 +73,21 @@ test('[QA-01] approves a request and shows the saved state after reload', async 
 test('[QA-02][QA-03][QA-10] shows an error for a wrong code and lets the user retry', async ({ page }) => {
   await createRequest(page);
   const approvalAlert = page.getByRole('region', { name: 'Purchase request' }).getByRole('alert');
-  await page.getByLabel('Approval code').fill('1234567');
-  await expect(approvalAlert).toBeHidden();
-  await page.getByRole('button', { name: 'Approve document' }).click();
-  await expect(page.getByLabel('Approval code')).toHaveValue('1234567');
-  await expect(approvalAlert).toHaveText('Enter exactly six digits (0-9).');
-  await expect(page.locator('#approval-attempt')).toHaveText('Last attempt: Failed');
-  await expect(page.getByRole('status')).toHaveText('Status: Pending');
+  const approvePosts = trackPosts(page, '/approve');
+  for (const code of ['1234567', 'abcdef', '12345a']) {
+    await page.getByLabel('Approval code').fill(code);
+    await expect(approvalAlert).toBeHidden();
+    await page.getByRole('button', { name: 'Approve document' }).click();
+    await expect(page.getByLabel('Approval code')).toHaveValue(code);
+    await expect(approvalAlert).toHaveText('Enter exactly six digits (0-9).');
+    await expect(page.locator('#approval-attempt')).toHaveText('Last attempt: Failed');
+    await expect(page.getByRole('status')).toHaveText('Status: Pending');
+  }
 
   const rejected = await submitCode(page, '999999');
   expect(rejected.status()).toBe(422);
+  // Only the well-formed code reached the API.
+  expect(approvePosts).toEqual(['{"code":"999999"}']);
   await expect(approvalAlert).toHaveText('The approval code is incorrect.');
   await expect(page.locator('#approval-attempt')).toHaveText('Last attempt: Failed');
   await expect(page.getByRole('status')).toHaveText('Status: Pending');
@@ -169,17 +187,21 @@ test('[QA-08][QA-09] validates an overlong title and wraps an 80-character title
   const title = 'W'.repeat(80);
   const overlongTitle = 'W'.repeat(81);
   const titleInput = page.getByLabel('Document title');
+  const createPosts = trackPosts(page, '/api/requests');
   await titleInput.pressSequentially(overlongTitle);
   await expect(titleInput).toHaveValue(overlongTitle);
   await expect(page.locator('#title-error')).toBeHidden();
   await page.getByRole('button', { name: 'Create request' }).click();
   await expect(page.locator('#title-error')).toHaveText('Document title must be 80 characters or fewer.');
+  await expect(titleInput).toHaveValue(overlongTitle);
   await expect(page.locator('#request')).toBeHidden();
 
   await titleInput.fill(title);
   await page.getByRole('button', { name: 'Create request' }).click();
 
   await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  // Only the 80-character title reached the API.
+  expect(createPosts).toHaveLength(1);
   const { clientWidth, scrollWidth } = await page.locator('html').evaluate(element => ({
     clientWidth: element.clientWidth,
     scrollWidth: element.scrollWidth,

@@ -91,7 +91,7 @@ digit tidak bisa ditebak dengan mencoba satu per satu.
 | --- | --- | --- |
 | AC-07.1 | Setelah tiga kode salah berturut-turut pada satu permintaan, permintaan itu terkunci selama 60 detik. Kode salah ketiga masih menghasilkan `422`. | QA-15 |
 | AC-07.2 | Selama terkunci, setiap kiriman kode, termasuk kode yang benar, menghasilkan `429 TOO_MANY_ATTEMPTS` dengan header `Retry-After`. Status tetap `pending`, dan kiriman itu tidak memperpanjang kunci. | QA-15 |
-| AC-07.3 | Setelah kunci berakhir, kode yang benar menyetujui permintaan. | QA-15 |
+| AC-07.3 | Setelah kunci berakhir, kode yang benar menyetujui permintaan, dan hitungan kode salah dimulai lagi dari nol. | QA-15 |
 | AC-07.4 | Kode berformat salah (`400`) tidak dihitung. Kunci hanya berlaku untuk permintaan yang bersangkutan, dan permintaan yang sudah disetujui tetap menghasilkan `409`. | QA-15 |
 | AC-07.5 | UI menampilkan pesan kunci beserta sisa waktu dan `Last attempt: Failed`, tanpa mengubah status dokumen. | QA-15 |
 

@@ -90,7 +90,7 @@ six-digit code cannot be guessed by trying one after another.
 | --- | --- | --- |
 | AC-07.1 | After three wrong codes in a row on one request, that request is locked for 60 seconds. The third wrong code still returns `422`. | QA-15 |
 | AC-07.2 | While it is locked, every code submission, including the correct one, returns `429 TOO_MANY_ATTEMPTS` with a `Retry-After` header. The status stays `pending`, and the submission does not extend the lock. | QA-15 |
-| AC-07.3 | After the lock ends, the correct code approves the request. | QA-15 |
+| AC-07.3 | After the lock ends, the correct code approves the request, and the count of wrong codes starts again from zero. | QA-15 |
 | AC-07.4 | Codes in a wrong format (`400`) are not counted. The lock applies only to the request concerned, and an already approved request still returns `409`. | QA-15 |
 | AC-07.5 | The UI shows the lock message with the remaining time and `Last attempt: Failed`, without changing the document status. | QA-15 |
 
