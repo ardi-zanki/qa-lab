@@ -20,7 +20,7 @@ verify identity, or create electronic signatures.
   tests, 5 low-severity ones still open.
 - 1 seeded defect ([BUG-001](docs/BUG-001.md)) reproduced, traced to its root cause, and retested.
 
-**Stack:** Node.js 24 (`node:sqlite`), SQLite, plain HTML/CSS/JavaScript,
+**Stack:** Node.js 26 (`node:sqlite`), SQLite, plain HTML/CSS/JavaScript,
 Playwright Test (TypeScript), Postman, GitHub Actions.
 
 ![Document Approval QA Lab with the request creation form](docs/images/app-preview.png)
@@ -57,7 +57,7 @@ treats it as an exercise, not as a bug found in production.
 
 ## Run it
 
-Requires Node.js 24 or later.
+Requires Node.js 26 or later.
 
 ```sh
 npm ci

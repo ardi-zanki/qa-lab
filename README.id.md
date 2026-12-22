@@ -17,7 +17,7 @@ memverifikasi identitas, atau membuat tanda tangan elektronik.
 - 1 bug yang sengaja ditanam ([BUG-001](docs/BUG-001.id.md)) direproduksi, dilacak sampai akar
   masalahnya, dan diuji ulang.
 
-**Teknologi:** Node.js 24 (`node:sqlite`), SQLite, HTML, CSS, JavaScript,
+**Teknologi:** Node.js 26 (`node:sqlite`), SQLite, HTML, CSS, JavaScript,
 Playwright Test (TypeScript), Postman, dan GitHub Actions.
 
 ![Tampilan awal aplikasi Document Approval QA Lab dengan formulir pembuatan permintaan](docs/images/app-preview.png)
@@ -38,7 +38,7 @@ Lihat [laporan BUG-001](docs/BUG-001.id.md) dan [rencana pengujian](docs/TEST-PL
 
 ## Menjalankan proyek
 
-Siapkan Node.js 24 atau lebih baru. Jalankan perintah berikut dari folder proyek.
+Siapkan Node.js 26 atau lebih baru. Jalankan perintah berikut dari folder proyek.
 
 ```sh
 npm ci
