@@ -39,6 +39,15 @@ test('[QA-13] accepts titles at the minimum and maximum lengths', async ({ reque
     expect(response.status()).toBe(201);
     expect(await response.json()).toMatchObject({ title, status: 'pending' });
   }
+
+  // Leading and trailing spaces are removed before the length check and are not stored.
+  const padded = await request.post('/api/requests', {
+    data: { title: `  ${'T'.repeat(80)}  `, fixture: 'standard' },
+  });
+  expect(padded.status()).toBe(201);
+  const record: ApprovalRequest = await padded.json();
+  expect(record.title).toBe('T'.repeat(80));
+  expect(await (await request.get(`/api/requests/${record.id}`)).json()).toEqual(record);
 });
 
 test('[QA-13] rejects empty, whitespace-only, and overlong titles', async ({ request }) => {
