@@ -10,7 +10,7 @@ cases, which deliberately use the same record.
 | ID | Type | Steps or input | Expected result |
 | --- | --- | --- | --- |
 | QA-01 | Normal | Create a standard fixture and send the code `"123456"` | Create `201`, approve `200`, status `approved`, UTC timestamp filled in. The status stays the same after a GET or reload. |
-| QA-02 | Negative | Create a standard fixture and send `"999999"` | `422 INCORRECT_CODE`. GET still shows `pending` with `approvedAt: null`. The UI shows an error message and `Last attempt: Failed`. |
+| QA-02 | Negative | Create a standard fixture and send `"999999"`. Through the API, also send each fixture the valid code of the other one. | `422 INCORRECT_CODE`. GET still shows `pending` with `approvedAt: null`. The UI shows an error message and `Last attempt: Failed`. |
 | QA-03 | Recovery | After QA-02, send `"123456"` on the same record | `200`, the status changes to `approved`, and the error message disappears from the UI. |
 | QA-04 | Negative | Send the numeric code `42731` or the five-digit text `"42731"` to the leading-zero fixture | `400 INVALID_CODE_FORMAT`. The status and timestamp stay the same. |
 | QA-05 | Edge case | Send the text `"042731"` to the leading-zero fixture | `200`, status `approved`. The same check finds `422` in legacy mode. |

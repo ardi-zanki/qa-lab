@@ -10,7 +10,7 @@ kasus retry dan replay yang memang memakai record yang sama.
 | ID | Jenis | Langkah atau input | Hasil yang diharapkan |
 | --- | --- | --- | --- |
 | QA-01 | Normal | Buat fixture standard dan kirim kode `"123456"` | Create `201`, approve `200`, status `approved`, timestamp UTC terisi. Status tetap sama setelah GET atau reload. |
-| QA-02 | Negatif | Buat fixture standard dan kirim `"999999"` | `422 INCORRECT_CODE`. GET tetap `pending` dengan `approvedAt: null`. UI menampilkan pesan kesalahan dan `Last attempt: Failed`. |
+| QA-02 | Negatif | Buat fixture standard dan kirim `"999999"`. Lewat API, kirim juga ke tiap fixture kode valid milik fixture yang lain. | `422 INCORRECT_CODE`. GET tetap `pending` dengan `approvedAt: null`. UI menampilkan pesan kesalahan dan `Last attempt: Failed`. |
 | QA-03 | Pemulihan | Setelah QA-02, kirim `"123456"` pada record yang sama | `200`, status berubah menjadi `approved`, pesan kesalahan hilang dari UI. |
 | QA-04 | Negatif | Kirim kode numerik `42731` atau teks lima digit `"42731"` ke fixture leading-zero | `400 INVALID_CODE_FORMAT`. Status dan timestamp tetap sama. |
 | QA-05 | Edge case | Kirim teks `"042731"` ke fixture leading-zero | `200`, status `approved`. Uji yang sama menemukan `422` di mode legacy. |

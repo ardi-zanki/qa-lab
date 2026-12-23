@@ -92,14 +92,22 @@ test('[QA-12] returns not found for unknown requests and routes', async ({ reque
 });
 
 test('[QA-02] rejects a wrong six-digit code without changing the request', async ({ request }) => {
-  const url = await createRequest(request);
-  const response = await request.post(`${url}/approve`, { data: { code: '999999' } });
-  expect(response.status()).toBe(422);
-  expect(await response.json()).toMatchObject({ error: { code: 'INCORRECT_CODE' } });
-  expect(await (await request.get(url)).json()).toMatchObject({
-    status: 'pending',
-    approvedAt: null,
-  });
+  const cases: [fixture: Fixture, code: string][] = [
+    ['standard', '999999'],
+    // A code that is valid for the other fixture is still wrong for this request.
+    ['standard', '042731'],
+    ['leading-zero', '123456'],
+  ];
+  for (const [fixture, code] of cases) {
+    const url = await createRequest(request, fixture);
+    const response = await request.post(`${url}/approve`, { data: { code } });
+    expect(response.status(), `${code} on ${fixture}`).toBe(422);
+    expect(await response.json()).toMatchObject({ error: { code: 'INCORRECT_CODE' } });
+    expect(await (await request.get(url)).json()).toMatchObject({
+      status: 'pending',
+      approvedAt: null,
+    });
+  }
 });
 
 test('[QA-04] rejects truncated and numeric codes', async ({ request }) => {
