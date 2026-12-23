@@ -96,6 +96,12 @@ test('[QA-02][QA-03][QA-10] shows an error for a wrong code and lets the user re
   await expect(page.getByRole('status')).toHaveText('Status: Pending');
   await expect(page.locator('#approval-attempt')).toBeHidden();
 
+  // Fail again and retry without a reload, so only the successful approval can clear the marker.
+  const rejectedAgain = await submitCode(page, '999999');
+  expect(rejectedAgain.status()).toBe(422);
+  await expect(approvalAlert).toHaveText('The approval code is incorrect.');
+  await expect(page.locator('#approval-attempt')).toHaveText('Last attempt: Failed');
+
   const accepted = await submitCode(page, '123456');
   expect(accepted.status()).toBe(200);
   await expect(approvalAlert).toBeHidden();
